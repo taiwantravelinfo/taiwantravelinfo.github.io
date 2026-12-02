@@ -602,7 +602,7 @@
               TAIWAN ROAM · ${this.t("pdfFooter")}
             </div>
             <div style="font-size: 11px; color: #64748B;">
-              ${this.t("website")}：https://taiwanroam.tw · ${this.t("business")}：himydream.studio0220@gmail.com
+              ${this.t("website")}：https://taiwantravelinfo.github.io · ${this.t("business")}：himydream.studio0220@gmail.com
             </div>
           </div>
         </div>

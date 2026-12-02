@@ -203,7 +203,7 @@ const MichelinArticle = (() => {
     const data=await MichelinArticleData.load(getWebLang()),{article,restaurant}=MichelinArticleData.resolve(id,data);
     if(article){
       render(root,article,restaurant);document.title=article.seo?.title||`${article.title}｜Taiwan Roam`;
-      const canonical=new URL('https://taiwanroam.tw/michelin_info.html');canonical.searchParams.set('id',id);canonical.searchParams.set('lang',getWebLang());
+      const canonical=new URL('https://taiwantravelinfo.github.io/michelin_info.html');canonical.searchParams.set('id',id);canonical.searchParams.set('lang',getWebLang());
       for(const selector of ['meta[name="description"]','meta[property="og:description"]','meta[name="twitter:description"]']){const meta=document.querySelector(selector);if(meta)meta.content=article.seo?.description||article.summary||article.title;}
       for(const selector of ['meta[property="og:title"]','meta[name="twitter:title"]']){const meta=document.querySelector(selector);if(meta)meta.content=document.title;}
       const canonicalLink=document.querySelector('link[rel="canonical"]');if(canonicalLink)canonicalLink.href=canonical.href;

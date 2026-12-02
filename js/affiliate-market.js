@@ -96,7 +96,7 @@
 
   function resolve(value, category) {
     let url;
-    try { url = new URL(String(value), scope.location?.href || 'https://taiwanroam.tw/'); } catch (_) { return value; }
+    try { url = new URL(String(value), scope.location?.href || 'https://taiwantravelinfo.github.io/'); } catch (_) { return value; }
     if (url.protocol !== 'https:' && url.protocol !== 'http:') return value;
     const host = url.hostname.toLowerCase();
     const region = config.regions[market];
