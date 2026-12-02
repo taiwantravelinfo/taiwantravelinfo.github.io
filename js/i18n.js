@@ -1016,6 +1016,22 @@ const WEB_CHROME_I18N = {
   }
 };
 
+// 首頁地區分頁標籤；地區 ID 固定，切換語言只更新顯示文字。
+const WEB_REGION_TABS_I18N = {
+  "zh-TW": { north: "北部地區", central: "中部地區", south: "南部地區", east: "東部地區", islands: "離島地區" },
+  en: { north: "North Taiwan", central: "Central Taiwan", south: "South Taiwan", east: "East Taiwan", islands: "Offshore Islands" },
+  ja: { north: "台湾北部", central: "台湾中部", south: "台湾南部", east: "台湾東部", islands: "離島" },
+  ko: { north: "대만 북부", central: "대만 중부", south: "대만 남부", east: "대만 동부", islands: "도서 지역" },
+  es: { north: "Norte de Taiwán", central: "Centro de Taiwán", south: "Sur de Taiwán", east: "Este de Taiwán", islands: "Islas periféricas" },
+  de: { north: "Nordtaiwan", central: "Zentraltaiwan", south: "Südtaiwan", east: "Osttaiwan", islands: "Vorgelagerte Inseln" },
+  th: { north: "ไต้หวันตอนเหนือ", central: "ไต้หวันตอนกลาง", south: "ไต้หวันตอนใต้", east: "ไต้หวันตะวันออก", islands: "หมู่เกาะรอบนอก" },
+  vi: { north: "Miền Bắc Đài Loan", central: "Miền Trung Đài Loan", south: "Miền Nam Đài Loan", east: "Miền Đông Đài Loan", islands: "Các đảo ngoài khơi" },
+  ms: { north: "Taiwan Utara", central: "Taiwan Tengah", south: "Taiwan Selatan", east: "Taiwan Timur", islands: "Pulau-pulau luar pesisir" },
+  fil: { north: "Hilagang Taiwan", central: "Gitnang Taiwan", south: "Timog Taiwan", east: "Silangang Taiwan", islands: "Mga Isla sa Labas ng Pampang" },
+  hi: { north: "उत्तरी ताइवान", central: "मध्य ताइवान", south: "दक्षिणी ताइवान", east: "पूर्वी ताइवान", islands: "अपतटीय द्वीप" },
+  id: { north: "Taiwan Utara", central: "Taiwan Tengah", south: "Taiwan Selatan", east: "Taiwan Timur", islands: "Kepulauan Lepas Pantai" }
+};
+
 /**
  * 台灣吃喝玩樂網頁版 - 國際化語系切換執行函數 (Dictionary-driven Engine)
  */

@@ -136,15 +136,17 @@ function renderCityRegionTabs() {
   const tabsContainer = document.getElementById("city-region-tabs");
   if (!tabsContainer) return;
 
-  const isEn = (currentLang === "en");
+  const labels = typeof WEB_REGION_TABS_I18N !== "undefined"
+    ? (WEB_REGION_TABS_I18N[currentLang] || WEB_REGION_TABS_I18N.en)
+    : null;
 
   tabsContainer.innerHTML = TAIWAN_REGIONS_CONFIG.map(reg => {
     const isActive = currentRegion === reg.id ? "active" : "";
-    const label = isEn ? reg.nameEn : reg.name;
+    const label = labels?.[reg.id] || (currentLang === "zh-TW" ? reg.name : reg.nameEn);
     return `
       <button type="button" class="region-tab-btn ${isActive}" onclick="selectRegion('${reg.id}')">
         <span>${reg.icon}</span>
-        <span>${label}</span>
+        <span>${escapeHomeText(label)}</span>
       </button>
     `;
   }).join("");
