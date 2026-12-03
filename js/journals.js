@@ -99,12 +99,12 @@ function renderHopCards() {
       <!-- ==========================================
            1. 頂部左右 50%/50% 平衡展示區 (Showcase Grid)
            ========================================== -->
-      <div class="hop-showcase-grid" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; margin-bottom: 44px;">
+      <div class="hop-showcase-grid">
 
         <!-- 左側 50%：✨ 最新發佈特寫大卡牌 -->
-        <div style="background: linear-gradient(135deg, #1E293B 0%, #0F4C81 100%); border-radius: 26px; padding: 32px; color: #FFFFFF; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 12px 36px rgba(15, 76, 129, 0.16); position: relative; overflow: hidden; border: 1.5px solid rgba(255,255,255,0.12);">
+        <div class="hop-feature-card" style="background: linear-gradient(135deg, #1E293B 0%, #0F4C81 100%); border-radius: 26px; padding: 32px; color: #FFFFFF; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 12px 36px rgba(15, 76, 129, 0.16); position: relative; overflow: hidden; border: 1.5px solid rgba(255,255,255,0.12);">
           <div>
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 8px;">
+            <div class="hop-feature-meta" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 8px;">
               <span style="background: linear-gradient(135deg, #C85A32 0%, #A85A32 100%); color: #FFF; font-size: 11px; font-weight: 900; padding: 5px 14px; border-radius: 999px; letter-spacing: 1px; box-shadow: 0 3px 8px rgba(200,90,50,0.3);">
                 ✨ ${journalText('latest')} ｜ ${featureArticle.vol || 'Vol. 10'}
               </span>
@@ -113,7 +113,7 @@ function renderHopCards() {
               </span>
             </div>
 
-            <div style="height: 230px; border-radius: 18px; overflow: hidden; margin-bottom: 20px; cursor: pointer; position: relative;" onclick="openHopArticleById('${featureArticle.id}')">
+            <div class="hop-feature-cover" style="height: 230px; border-radius: 18px; overflow: hidden; margin-bottom: 20px; cursor: pointer; position: relative;" onclick="openHopArticleById('${featureArticle.id}')">
               <img src="${featureArticle.img}" alt="${featTitle}" style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
               <div style="position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, rgba(15,23,42,0.7) 100%);"></div>
               <div style="position: absolute; bottom: 12px; left: 14px; color: #FDE68A; font-size: 12.5px; font-weight: 800;">
@@ -132,7 +132,7 @@ function renderHopCards() {
             </p>
           </div>
 
-          <div style="display: flex; gap: 10px; align-items: center; justify-content: space-between; border-top: 1px solid rgba(255,255,255,0.18); padding-top: 18px;">
+          <div class="hop-feature-actions" style="display: flex; gap: 10px; align-items: center; justify-content: space-between; border-top: 1px solid rgba(255,255,255,0.18); padding-top: 18px;">
             <span style="font-size: 12.5px; color: #94A3B8; font-weight: 700;">★ 4.9 · ${featureArticle.reviews || journalText('feature')}</span>
             <button onclick="openHopArticleById('${featureArticle.id}')" style="background: #FFFFFF; color: #0F4C81; border: none; padding: 11px 22px; font-size: 13.5px; font-weight: 900; border-radius: 999px; cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,0.2); transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
               ${readMoreBtnText}
@@ -141,9 +141,9 @@ function renderHopCards() {
         </div>
 
         <!-- 右側 50%：🔥 熱門閱讀專區 TOP 4 -->
-        <div style="background: #FFFFFF; border: 1.5px solid #EADBCE; border-radius: 26px; padding: 28px 30px; box-shadow: 0 6px 24px rgba(45,37,34,0.05); display: flex; flex-direction: column; justify-content: space-between;">
+        <div class="hop-popular-panel" style="background: #FFFFFF; border: 1.5px solid #EADBCE; border-radius: 26px; padding: 28px 30px; box-shadow: 0 6px 24px rgba(45,37,34,0.05); display: flex; flex-direction: column; justify-content: space-between;">
           <div>
-            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 2px solid #F1EBE4;">
+            <div class="hop-popular-heading" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 2px solid #F1EBE4;">
               <div style="font-size: 15px; font-weight: 900; color: #1E293B; display: flex; align-items: center; gap: 8px;">
                 <span style="font-size: 18px;">🔥</span>
                 <span style="letter-spacing: 0.5px;">${journalText('popular')}</span>
@@ -159,12 +159,12 @@ function renderHopCards() {
   popularArticles.forEach((item, pIdx) => {
     const pTitle = isJa ? (item.title || item.nameZh) : (isEn ? (item.title || item.nameZh) : item.nameZh);
     html += `
-      <div onclick="openHopArticleById('${item.id}')" style="cursor: pointer; display: flex; gap: 16px; align-items: center; padding: 12px 14px; border-radius: 16px; background: #FAF8F5; border: 1.5px solid #EADBCE; transition: all 0.25s ease;" onmouseover="this.style.background='#FFFFFF'; this.style.borderColor='#C85A32'; this.style.transform='translateX(4px)'" onmouseout="this.style.background='#FAF8F5'; this.style.borderColor='#EADBCE'; this.style.transform='translateX(0)'">
-        <div style="width: 78px; height: 78px; border-radius: 12px; overflow: hidden; flex-shrink: 0; position: relative;">
+      <div class="hop-popular-row" onclick="openHopArticleById('${item.id}')" style="cursor: pointer; display: flex; gap: 16px; align-items: center; padding: 12px 14px; border-radius: 16px; background: #FAF8F5; border: 1.5px solid #EADBCE; transition: all 0.25s ease;" onmouseover="this.style.background='#FFFFFF'; this.style.borderColor='#C85A32'; this.style.transform='translateX(4px)'" onmouseout="this.style.background='#FAF8F5'; this.style.borderColor='#EADBCE'; this.style.transform='translateX(0)'">
+        <div class="hop-popular-thumbnail" style="width: 78px; height: 78px; border-radius: 12px; overflow: hidden; flex-shrink: 0; position: relative;">
           <img src="${item.img}" alt="${pTitle}" style="width: 100%; height: 100%; object-fit: cover;">
         </div>
         <div style="flex: 1; min-width: 0;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+          <div class="hop-popular-meta" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
             <span style="font-size: 10.5px; font-weight: 900; color: #C85A32; background: #FFEDD5; padding: 2px 8px; border-radius: 5px;">
               ${item.vol || ('Vol. ' + (9 - pIdx))}
             </span>
@@ -199,10 +199,10 @@ function renderHopCards() {
       <!-- ==========================================
            2. 下方文章放大！(大卡牌 ‧ 雙欄平衡雜誌排版)
            ========================================== -->
-      <div style="margin-top: 50px;">
+      <div class="hop-article-list">
 
         <!-- 放大後的雙欄文章卡牌網格 (Large Editorial Cards Grid) -->
-        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px;">
+        <div class="hop-editorial-grid">
   `;
 
   filtered.forEach((art, idx) => {
@@ -222,7 +222,7 @@ function renderHopCards() {
 
         <div>
           <!-- 放大版封面大圖 (高度 240px) -->
-          <div onclick="openHopArticleById('${art.id}')" style="position: relative; height: 240px; overflow: hidden; cursor: pointer; background: #0F172A;">
+          <div class="hop-editorial-cover" onclick="openHopArticleById('${art.id}')" style="position: relative; height: 240px; overflow: hidden; cursor: pointer; background: #0F172A;">
             <img src="${art.img}" alt="${artTitle}" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease;" onmouseover="this.style.transform='scale(1.06)'" onmouseout="this.style.transform='scale(1)'">
             <div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15,23,42,0.4) 0%, transparent 45%, rgba(15,23,42,0.78) 100%);"></div>
 
@@ -248,7 +248,7 @@ function renderHopCards() {
           </div>
 
           <!-- 卡片內文主體 -->
-          <div style="padding: 22px 24px 14px;">
+          <div class="hop-editorial-body" style="padding: 22px 24px 14px;">
             <h3 onclick="openHopArticleById('${art.id}')" style="cursor: pointer; font-family: 'Noto Serif TC', serif; font-size: 19px; font-weight: 900; color: #1E293B; line-height: 1.42; margin: 0 0 6px 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 54px;">
               ${artTitle}
             </h3>
@@ -267,7 +267,7 @@ function renderHopCards() {
         </div>
 
         <!-- 卡片底部行動欄 -->
-        <div style="padding: 0 24px 22px;">
+        <div class="hop-editorial-footer" style="padding: 0 24px 22px;">
           <div style="background: #FAF8F5; border: 1px solid #E6DEC8; border-radius: 10px; padding: 8px 12px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
             <div style="font-size: 12px; color: #475569; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1;">
               ${locLabel} ${isEn ? (art.addressEn || art.addressZh) : art.addressZh}
