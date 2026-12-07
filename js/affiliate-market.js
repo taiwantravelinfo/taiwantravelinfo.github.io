@@ -8,12 +8,15 @@
 
   function buildLink(config, regionKey, category, destination = {}) {
     const region = config.regions[regionKey] || config.regions.GLOBAL;
-    const platform = key => config.platforms[key].url;
-    if (category === 'carRental' || category === 'transit' && !['JP', 'KR'].includes(regionKey)) return platform(category);
-    if (!region.tripHost) return platform({flights:'expedia', hotel:'hotels', charter:'viator', tour:'viator', esim:'esim', transit:'transit'}[category] || category);
-    if (category === 'flights' || category === 'hotel' || category === 'transit' && regionKey === 'JP') {
-      const path = {flights:'/flights/', hotel:'/hotels/list', transit:'/trains/taiwan-high-speed-rail/'}[category];
-      const url = new URL('https://' + region.tripHost + path);
+    const routeKey = category === 'tour' ? 'charter' : category;
+    const routes = config.bookingRoutes;
+    const group = regionKey === 'TW' ? 'TW' : region.tripHost ? 'ASIA' : 'GLOBAL';
+    const choices = routes[group][routeKey] || routes.ASIA[routeKey] || [routeKey];
+    const target = choices.find(key => key === 'trip' || config.platforms[key]?.url);
+    if (target === 'trip') {
+      const path = {flights:'/flights/', hotel:'/hotels/list'}[routeKey];
+      const host = region.tripHost || routes.tripFallbackHost;
+      const url = new URL('https://' + host + path);
       Object.entries(config.tracking.trip).forEach(([key, value]) => url.searchParams.set(key, value));
       url.searchParams.set('curr', region.currency);
       if (category === 'hotel') {
@@ -25,16 +28,7 @@
       }
       return url.href;
     }
-    if (['charter','tour','esim','transit'].includes(category)) {
-      const queries = {charter:'Taiwan Private Car Charter', tour:'Taiwan Day Tour', esim:'Taiwan eSIM'};
-      const path = category === 'transit' ? '/activity/382-thsr-3-day-pass-taipei/' : '/search/result/';
-      const url = new URL('https://www.klook.com/' + region.klookLocale + path);
-      if (queries[category]) url.searchParams.set('query', queries[category]);
-      url.searchParams.set('aid', config.tracking.klookAid);
-      url.searchParams.set('currency', region.currency);
-      return url.href;
-    }
-    return platform(category);
+    return config.platforms[target]?.url || '';
   }
 
   function languageFallback(config, language) {
@@ -71,7 +65,7 @@
   }
 
   const config = scope.TAIWAN_AFFILIATE_CONFIG;
-  if (!config) return;
+  if (!config?.bookingRoutes) return;
   let storage;
   try { storage = scope.localStorage; } catch (_) {}
   let market = languageFallback(config, scope.navigator?.language || 'zh-TW');
@@ -109,7 +103,7 @@
         const context = destination(url.searchParams.get('keyword') || city?.name || '');
         if (!context.city && city) context.city = city.name;
         const target = new URL(link(type, context));
-        if (region.tripHost) {
+        if (target.hostname.endsWith('.trip.com')) {
           for (const [key, val] of url.searchParams) {
             if (!['allianceid','sid','trip_sub3','curr','currency'].includes(key.toLowerCase())) target.searchParams.set(key, val);
           }
@@ -144,10 +138,16 @@
     if (host === 'www.klook.com' || host === 'klook.com') {
       const path = url.pathname.replace(/^\/(zh-TW|zh-HK|zh-CN|en-US|en-SG|en|ja|ko|th|vi|id|ms)(?=\/|$)/, '');
       const query = url.searchParams.get('query') || url.searchParams.get('keyword') || '';
-      const inferred = category || (/^\/(car-rentals|airport-transfers|city\/19-taiwan-car-charter)/.test(path) ? 'charter'
-        : /^\/wifi-sim-card/.test(path) || /esim|網卡/i.test(query) ? 'esim'
-        : /charter|包車/i.test(query) ? 'charter' : path === '/' || path === '' ? 'tour' : null);
-      if (!region.tripHost && inferred && !path.startsWith('/activity/')) return link(inferred);
+      // Generic service entrances use the market route. Contextual searches and
+      // individual products keep their destination and the direct Klook tracking.
+      const services = {
+        '/': 'tour', '/car-rentals': 'carRental', '/airport-transfers': 'charter',
+        '/city/19-taiwan-car-charter': 'charter', '/wifi-sim-card': 'esim',
+        '/rails-32/1014-taiwan': 'transit',
+      };
+      const servicePath = path.replace(/\/$/, '') || '/';
+      const genericCategory = services[servicePath];
+      if (genericCategory && !query) return link(category || genericCategory);
       url.pathname = '/' + region.klookLocale + (path || '/');
       url.searchParams.delete('keyword');
       if (query) url.searchParams.set('query', query);
@@ -157,6 +157,7 @@
     }
     if (host === 'onelink.one' && url.pathname === '/s/YoWYV') return link(category || 'delivery');
     for (const platform of Object.values(config.platforms)) {
+      if (!platform.url) continue;
       const canonical = new URL(platform.url);
       if (url.hostname === canonical.hostname && url.pathname === canonical.pathname) return platform.url;
     }
@@ -170,7 +171,8 @@
     const category = anchor.dataset.affiliateCategory || (String(source).includes('onelink.one/s/YoWYV')
       ? (/萬家福|伴手禮|souvenir|gift/i.test(anchor.textContent) ? 'souvenirs'
         : /露營食材|食材箱|camping food/i.test(anchor.textContent) ? 'camping' : undefined) : undefined);
-    const rendered = resolve(source, category);
+    const partner = anchor.dataset.affiliatePlatform;
+    const rendered = (partner && config.platforms[partner]?.url) || resolve(source, category);
     originalLinks.set(anchor, {source, rendered});
     if (rendered !== href) anchor.setAttribute('href', rendered);
     const parsed = (() => {try {return new URL(rendered);} catch (_) {return null;}})();
@@ -182,8 +184,10 @@
     if (!anchor.children.length) {
       const name = parsed.hostname === 'hotels.tpk.lu' ? 'Hotels.com' : parsed.hostname.endsWith('.trip.com') ? 'Trip.com'
         : parsed.hostname === 'viator.tpk.lu' ? 'Viator' : parsed.hostname === 'yesim.tpk.lu' ? 'Yesim'
-        : parsed.hostname.endsWith('klook.com') ? 'Klook' : null;
-      if (name && /Trip\.com|Booking\.com|Hotels\.com|Klook|Viator|Yesim/.test(anchor.textContent)) anchor.textContent = anchor.textContent.replace(/Trip\.com|Booking\.com|Hotels\.com|Klook|Viator|Yesim/g, name);
+        : rendered === config.platforms.kkday.url ? 'KKday'
+        : parsed.hostname.endsWith('klook.com') || rendered === config.platforms.klook_twd.url
+          || rendered === config.platforms.klook_travelpayouts.url ? 'Klook' : null;
+      if (name && /Trip\.com|Booking\.com|Hotels\.com|Klook|KKday|Viator|Yesim/.test(anchor.textContent)) anchor.textContent = anchor.textContent.replace(/Trip\.com|Booking\.com|Hotels\.com|Klook|KKday|Viator|Yesim/g, name);
     }
   }
 

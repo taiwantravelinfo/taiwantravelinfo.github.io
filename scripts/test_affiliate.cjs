@@ -25,7 +25,7 @@ test('H5 config and synchronous snapshot match the shared non-pet matrix', () =>
   assert.deepEqual(JSON.parse(JSON.stringify(context.TAIWAN_AFFILIATE_CONFIG)),config);
   assert.equal(config.tracking.klookAid,'123436');
   assert.equal(Object.keys(config.platforms).some(key=>key.startsWith('pet')),false);
-  for(const [country,expected] of Object.entries({TW:'TW',CN:'TW',HK:'HK_MO',MY:'SG_MY',JP:'JP',KR:'KR',TH:'TH',VN:'VN',ID:'ID',PH:'SOUTH_ASIA',IN:'SOUTH_ASIA',US:'GLOBAL'})) assert.equal(context.AffiliateMarket.regionForCountry(country),expected);
+  for(const [country,expected] of Object.entries({TW:'TW',CN:'TW',HK:'HK_MO',MY:'SG_MY',JP:'JP',KR:'KR',TH:'TH',VN:'VN',ID:'ID',PH:'SOUTH_ASIA',IN:'SOUTH_ASIA',KH:'ASIA',US:'GLOBAL'})) assert.equal(context.AffiliateMarket.regionForCountry(country),expected);
 });
 
 test('legacy hub API routes services, currency and exact city/district destinations', async () => {
@@ -39,10 +39,32 @@ test('legacy hub API routes services, currency and exact city/district destinati
   assert.equal(hotel.searchParams.get('trip_sub3'),'D20272275');
   assert.equal(new URL(hub.getTourUrl('123-test')).pathname,'/ja/activity/123-test/');
   await market.selectMarket('GLOBAL');
-  for(const [fn,host] of Object.entries({getFlightUrl:'expedia.tpk.lu',getHotelUrl:'hotels.tpk.lu',getCharterUrl:'viator.tpk.lu',getSimOptionsUrl:'yesim.tpk.lu',getHsrUrl:'12go.tpk.lu'})) assert.equal(new URL(hub[fn]()).hostname,host);
+  for(const [fn,host] of Object.entries({getFlightUrl:'www.trip.com',getHotelUrl:'hotels.tpk.lu',getCharterUrl:'viator.tpk.lu',getSimOptionsUrl:'yesim.tpk.lu',getHsrUrl:'12go.tpk.lu'})) assert.equal(new URL(hub[fn]()).hostname,host);
   assert.equal(hub.getSouvenirUrl(),market.config.platforms.souvenirs.url);
   assert.equal(hub.getCampingFoodUrl(),market.config.platforms.camping.url);
   assert.equal(hub.getUberEatsUrl(),market.config.platforms.delivery.url);
+});
+
+test('homepage service links follow the configured market routes', async () => {
+  const {market}=setup();
+  const platforms=market.config.platforms;
+  const charter='https://www.klook.com/zh-TW/city/19-taiwan-car-charter/?aid=old';
+  const esim='https://www.klook.com/zh-TW/wifi-sim-card/?aid=old';
+  assert.equal(market.resolve(charter),platforms.klook_twd.url);
+  assert.equal(market.resolve(esim),platforms.klook_twd.url);
+  await market.selectMarket('JP');
+  assert.equal(market.resolve(charter),platforms.kkday.url);
+  assert.equal(market.resolve(esim),platforms.kkday.url);
+  platforms.klook_travelpayouts.url='https://tpk.lu/klook-example';
+  assert.equal(market.resolve(charter),platforms.klook_travelpayouts.url);
+  await market.selectMarket('GLOBAL');
+  assert.equal(market.resolve(charter),platforms.viator.url);
+  assert.equal(market.resolve(esim),platforms.esim.url);
+  const flight=new URL(market.resolve('https://tw.trip.com/flights/?dcity=TPE&acity=NRT&Allianceid=old'));
+  assert.equal(flight.hostname,'www.trip.com');
+  assert.equal(flight.searchParams.get('dcity'),'TPE');
+  assert.equal(flight.searchParams.get('acity'),'NRT');
+  assert.equal(flight.searchParams.get('Allianceid'),'9507030');
 });
 
 test('New Taipei attraction cards use the verified Trip city rather than Stuttgart in every Trip market', async () => {
@@ -97,7 +119,7 @@ test('product links and encoded Klook redirects keep products without nesting an
   await market.selectMarket('GLOBAL');
   assert.equal(new URL(market.resolve('https://www.klook.com/?aid=123436')).hostname,'viator.tpk.lu');
   assert.equal(new URL(market.resolve('https://www.klook.com/zh-TW/activity/9909-tour?aid=old')).pathname,'/en-US/activity/9909-tour');
-  assert.equal(new URL(market.resolve('https://affiliate.klook.com/redirect?k_site=https%3A%2F%2Fwww.klook.com%2Fzh-TW%2Fcar-rentals%2F')).hostname,'viator.tpk.lu');
+  assert.equal(new URL(market.resolve('https://affiliate.klook.com/redirect?k_site=https%3A%2F%2Fwww.klook.com%2Fzh-TW%2Fcar-rentals%2F')).hostname,'discovercars.tpk.lu');
   assert.equal(market.resolve('https://maps.google.com/?q=Taipei'),'https://maps.google.com/?q=Taipei');
   assert.equal(market.resolve('https://trip.com.evil.test/hotels'),'https://trip.com.evil.test/hotels');
 });
@@ -144,7 +166,7 @@ test('new DOM cards and window.open receive the current market without waiting a
   assert.equal(new URL(href).hostname,'jp.trip.com');
   await market.selectMarket('GLOBAL');
   context.open('https://tw.trip.com/flights/?Allianceid=old','_blank');
-  assert.equal(new URL(opened.url).hostname,'expedia.tpk.lu');
+  assert.equal(new URL(opened.url).hostname,'www.trip.com');
   assert.equal(opened.target,'_blank');
 });
 

@@ -108,6 +108,46 @@ window.TAIWAN_AFFILIATE_CONFIG = {
       "tripHost": "www.trip.com",
       "klookLocale": "en-US"
     },
+    "ASIA": {
+      "countries": [
+        "AF",
+        "AM",
+        "AZ",
+        "BH",
+        "BN",
+        "CY",
+        "GE",
+        "IL",
+        "IQ",
+        "IR",
+        "JO",
+        "KH",
+        "KG",
+        "KP",
+        "KW",
+        "KZ",
+        "LA",
+        "LB",
+        "MM",
+        "MN",
+        "OM",
+        "PS",
+        "QA",
+        "SA",
+        "SY",
+        "TJ",
+        "TL",
+        "TM",
+        "TR",
+        "UZ",
+        "AE",
+        "YE"
+      ],
+      "language": "en",
+      "currency": "USD",
+      "tripHost": "www.trip.com",
+      "klookLocale": "en-US"
+    },
     "GLOBAL": {
       "countries": [],
       "language": "en",
@@ -118,11 +158,11 @@ window.TAIWAN_AFFILIATE_CONFIG = {
   },
   "platforms": {
     "travelpayouts_backup_1": {
-      "name": "Travelpayouts 活動備用短鏈 1",
+      "name": "Rakuten Travel（Travelpayouts 備用短鏈）",
       "url": "https://tpk.lu/BTY5qbO6"
     },
     "travelpayouts_backup_2": {
-      "name": "Travelpayouts 活動備用短鏈 2",
+      "name": "Traveloka（Travelpayouts 備用短鏈）",
       "url": "https://tpk.lu/kF64e7qm"
     },
     "expedia": {
@@ -200,6 +240,10 @@ window.TAIWAN_AFFILIATE_CONFIG = {
     "english": {
       "name": "線上學英文 (affckr 6826)",
       "url": "https://affckr.site/track/clicks/6826/c627c2bc9b0428dbf18eec23d62e9d47266c4cdf2aabebf20f62b413234652eed671a3ea103a9e71?subid_1=台灣吃喝&subid_2=日本報報&subid_3=學英文ＡＰＰ"
+    },
+    "klook_travelpayouts": {
+      "name": "Klook（Travelpayouts 專用網址，待提供）",
+      "url": ""
     }
   },
   "cities": [
@@ -382,5 +426,51 @@ window.TAIWAN_AFFILIATE_CONFIG = {
       "name": "板橋區",
       "keyword": "板橋"
     }
-  ]
+  ],
+  "bookingRoutes": {
+    "tripFallbackHost": "www.trip.com",
+    "ASIA": {
+      "flights": [
+        "trip"
+      ],
+      "hotel": [
+        "trip"
+      ],
+      "charter": [
+        "klook_travelpayouts",
+        "kkday"
+      ],
+      "esim": [
+        "kkday"
+      ],
+      "transit": [
+        "transit"
+      ],
+      "carRental": [
+        "carRental"
+      ]
+    },
+    "TW": {
+      "charter": [
+        "klook_twd",
+        "klook_travelpayouts",
+        "kkday"
+      ],
+      "esim": [
+        "klook_twd",
+        "kkday"
+      ]
+    },
+    "GLOBAL": {
+      "hotel": [
+        "hotels"
+      ],
+      "charter": [
+        "viator"
+      ],
+      "esim": [
+        "esim"
+      ]
+    }
+  }
 };
