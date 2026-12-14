@@ -39,29 +39,16 @@ test('corrupt and non-array comment storage use samples without throwing', () =>
   }
 });
 
-test('failed persistence keeps form input and reports failure instead of success', () => {
-  const {nodes,run,alerts}=commentsSetup({denied:true});
-  nodes.get('comm-name').value='測試';nodes.get('comm-content').value='保留我的留言';
-  run('postComment()');
-  assert.equal(nodes.get('comm-content').value,'保留我的留言');
-  assert.equal(alerts.length,1);
-  assert.ok(alerts[0].includes('無法儲存'));
-});
-
-test('saved comments have unique IDs, timestamps and zero initial likes without mutating samples', () => {
-  const {nodes,run,stored,alerts}=commentsSetup();
-  const originalCount=run('DEFAULT_COMMENTS.length');
-  run("activeTopic='咖啡探店'");
-  nodes.get('comm-name').value='測試';nodes.get('comm-content').value='本機留言';
-  run('postComment()');
-  const saved=JSON.parse(stored());
-  assert.equal(saved[0].likes,0);
-  assert.ok(saved[0].createdAt>0);
-  assert.equal(saved.length,originalCount+1);
-  assert.equal(run('DEFAULT_COMMENTS.length'),originalCount);
-  assert.equal(run('activeTopic'),'全部');
-  assert.equal(nodes.get('comm-content').value,'');
-  assert.ok(alerts[0].includes('尚未公開發布'));
+test('community replaces the posting form with app downloads below the feed', () => {
+  const html=fs.readFileSync('community.html','utf8');
+  assert.equal(html.includes('id="comm-content"'),false);
+  assert.equal(html.includes('function postComment('),false);
+  const promptIndex=html.indexOf('data-category-text="community.downloadPrompt"');
+  assert.ok(promptIndex>html.indexOf('id="comments-list-box"'));
+  const downloadSection=html.slice(promptIndex,html.indexOf('</section>',promptIndex));
+  assert.ok(downloadSection.includes('請下載APP可分享心得留言分享與交流喔~'));
+  assert.ok(downloadSection.includes('href="https://apps.apple.com/us/app/id6446348643"'));
+  assert.ok(downloadSection.includes('href="https://play.google.com/store/apps/details?id=com.meetstudio.event"'));
 });
 
 test('theme cards navigate to their actual theme and preserve the selected language', () => {

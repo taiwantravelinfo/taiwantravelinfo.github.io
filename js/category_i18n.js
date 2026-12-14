@@ -30,6 +30,9 @@ const CATEGORY_I18N = {
       "subtitle": "在地好味與特色選物，輕鬆送到飯店。"
     },
     "community": {
+      "appleDownload": "在 App Store 下載",
+      "googleDownload": "立即前往 Google Play 下載",
+      "downloadPrompt": "請下載APP可分享心得留言分享與交流喔~",
       "title": "旅人交流與留言討論專區",
       "subtitle": "留言僅儲存在此瀏覽器，不會公開或同步。",
       "heroEngSubtitle": "(Local browser comments · Sample content)",
@@ -216,6 +219,9 @@ const CATEGORY_I18N = {
       "subtitle": "Local flavours and thoughtful gifts, delivered to your hotel."
     },
     "community": {
+      "appleDownload": "Download on the App Store",
+      "googleDownload": "Get it on Google Play",
+      "downloadPrompt": "Download the app to share your experiences, leave comments, and connect with fellow travelers!",
       "title": "Travelers Community & Story Exchange",
       "subtitle": "Comments stay in this browser and are not published or synced.",
       "heroEngSubtitle": "(Local browser comments · Sample content)",
@@ -402,6 +408,9 @@ const CATEGORY_I18N = {
       "subtitle": "地元の味とこだわりの品をホテルへお届け。"
     },
     "community": {
+      "appleDownload": "App Store からダウンロード",
+      "googleDownload": "Google Play で手に入れよう",
+      "downloadPrompt": "アプリをダウンロードして、旅の感想やコメントを投稿し、交流しましょう！",
       "title": "旅人コミュニティ＆旅のリアル広場",
       "subtitle": "コメントはこのブラウザのみに保存され、公開・同期されません。",
       "heroEngSubtitle": "(Local browser comments · Sample content)",
@@ -588,6 +597,9 @@ const CATEGORY_I18N = {
       "subtitle": "현지의 맛과 특별한 선물을 호텔까지."
     },
     "community": {
+      "appleDownload": "App Store에서 다운로드하기",
+      "googleDownload": "Google Play에서 다운로드",
+      "downloadPrompt": "앱을 다운로드하고 여행 후기와 댓글을 공유하며 소통해 보세요!",
       "title": "여행자 커뮤니티 & 자유 토론 광장",
       "subtitle": "댓글은 이 브라우저에만 저장되며 공개되거나 동기화되지 않습니다.",
       "heroEngSubtitle": "(Local browser comments · Sample content)",
@@ -774,6 +786,9 @@ const CATEGORY_I18N = {
       "subtitle": "Sabores y regalos locales con entrega en tu hotel."
     },
     "community": {
+      "appleDownload": "Descárgalo en el App Store",
+      "googleDownload": "Disponible en Google Play",
+      "downloadPrompt": "¡Descarga la app para compartir experiencias, dejar comentarios y conectar con otros viajeros!",
       "title": "Comunidad de Viajeros y Espacio de Debate",
       "subtitle": "Los comentarios se guardan solo en este navegador; no se publican ni sincronizan.",
       "heroEngSubtitle": "(Local browser comments · Sample content)",
@@ -960,6 +975,9 @@ const CATEGORY_I18N = {
       "subtitle": "Lokale Spezialitäten direkt ins Hotel."
     },
     "community": {
+      "appleDownload": "Laden im App Store",
+      "googleDownload": "Jetzt bei Google Play",
+      "downloadPrompt": "Lade die App herunter, um Erfahrungen zu teilen, Kommentare zu schreiben und dich auszutauschen!",
       "title": "Reise-Community & Reiseberichte-Austausch",
       "subtitle": "Kommentare bleiben in diesem Browser und werden nicht veröffentlicht oder synchronisiert.",
       "heroEngSubtitle": "(Local browser comments · Sample content)",
@@ -1146,6 +1164,9 @@ const CATEGORY_I18N = {
       "subtitle": "ของอร่อยและของฝากท้องถิ่น ส่งตรงถึงโรงแรม"
     },
     "community": {
+      "appleDownload": "ดาวน์โหลดบน App Store",
+      "googleDownload": "ดาวน์โหลดได้จาก Google Play",
+      "downloadPrompt": "ดาวน์โหลดแอปเพื่อแบ่งปันประสบการณ์ แสดงความคิดเห็น และพูดคุยกันได้เลย!",
       "title": "ชุมชนนักเดินทางและพื้นที่แลกเปลี่ยนเรื่องราว",
       "subtitle": "ความคิดเห็นเก็บเฉพาะในเบราว์เซอร์นี้ ไม่เผยแพร่หรือซิงค์",
       "heroEngSubtitle": "(Local browser comments · Sample content)",
@@ -1342,6 +1363,12 @@ const CategoryUI = (() => {
     document.querySelectorAll('[data-category-text]').forEach(node => {
       const text = t(node.dataset.categoryText);
       if (text) node.textContent = text;
+    });
+    document.querySelectorAll('[data-app-badge]').forEach(node => {
+      const store = node.dataset.appBadge;
+      const badgeLang = CATEGORY_I18N[lang()] ? lang() : 'en';
+      node.src = `assets/app-badges/${store}-${badgeLang}.${store === 'apple' ? 'svg' : 'png'}`;
+      node.alt = t(`community.${store}Download`);
     });
     document.querySelectorAll('[data-category-placeholder]').forEach(node => {
       const text = t(node.dataset.categoryPlaceholder);
