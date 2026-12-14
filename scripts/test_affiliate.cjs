@@ -28,6 +28,41 @@ test('H5 config and synchronous snapshot match the shared non-pet matrix', () =>
   for(const [country,expected] of Object.entries({TW:'TW',CN:'TW',HK:'HK_MO',MY:'SG_MY',JP:'JP',KR:'KR',TH:'TH',VN:'VN',ID:'ID',PH:'SOUTH_ASIA',IN:'SOUTH_ASIA',KH:'ASIA',US:'GLOBAL'})) assert.equal(context.AffiliateMarket.regionForCountry(country),expected);
 });
 
+test('shared catalog applies TW product overrides to original, normalized and fixed-key links', async () => {
+  const {context,market}=setup();
+  const original='https://www.klook.com/zh-TW/activity/9909-popular-sightseeing-charter-tour-taipei?aid=123436';
+  const key='klook-activity-9909-c798c13414c1';
+  const catalog={version:1,aliases:{[original]:key},links:{[key]:{
+    originalUrl:original,destinationUrl:original.split('?')[0],markets:{TW:'https://klook.tpk.lu/mm4ytQRu'}
+  }}};
+  context.fetch=async()=>({ok:true,json:async()=>catalog});
+  assert.equal(await market.loadCatalog(),true);
+  assert.equal(market.catalogReady,true);
+  assert.equal(market.resolve(original),'https://klook.tpk.lu/mm4ytQRu');
+  assert.equal(market.resolve('affiliate:'+key),'https://klook.tpk.lu/mm4ytQRu');
+  assert.equal(market.resolve(original+'&currency=TWD'),'https://klook.tpk.lu/mm4ytQRu');
+  assert.notEqual(market.resolve(original+'&date=2026-12-20'),'https://klook.tpk.lu/mm4ytQRu');
+  await market.selectMarket('JP');
+  assert.equal(new URL(market.resolve(original)).pathname,'/ja/activity/9909-popular-sightseeing-charter-tour-taipei');
+  assert.equal(new URL(market.resolve('affiliate:'+key)).hostname,'www.klook.com');
+});
+
+test('catalog arriving after initial rendering refreshes anchors and market switches restore originals', async () => {
+  let href='https://www.klook.com/zh-TW/activity/9909-test?aid=123436';
+  const original=href;
+  const anchor={dataset:{},children:[],textContent:'Klook',getAttribute:key=>key==='href'?href:'',setAttribute:(key,value)=>{if(key==='href')href=value;}};
+  const {context,market}=setup({anchors:[anchor]});
+  market.refresh();
+  assert.equal(new URL(href).searchParams.get('currency'),'TWD');
+  context.fetch=async()=>({ok:true,json:async()=>({version:1,aliases:{[original]:'test'},links:{test:{originalUrl:original,destinationUrl:original.split('?')[0],markets:{TW:'https://klook.tpk.lu/test'}}}})});
+  await market.loadCatalog();
+  assert.equal(href,'https://klook.tpk.lu/test');
+  await market.selectMarket('JP');
+  assert.equal(new URL(href).pathname,'/ja/activity/9909-test');
+  await market.selectMarket('TW');
+  assert.equal(href,'https://klook.tpk.lu/test');
+});
+
 test('legacy hub API routes services, currency and exact city/district destinations', async () => {
   const {market,hub}=setup();
   await market.selectMarket('JP');

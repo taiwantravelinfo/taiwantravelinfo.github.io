@@ -75,6 +75,51 @@
   } catch (_) {}
   let revision = 0;
   const originalLinks = new WeakMap();
+  let catalog = null;
+  let catalogPromise = null;
+  const catalogDestinations = new Map();
+
+  function canonicalDestination(value) {
+    try {
+      const url = new URL(value);
+      const host = url.hostname.toLowerCase();
+      if (!/(^|\.)(klook\.com|trip\.com)$/.test(host)) return null;
+      url.hostname = host.endsWith('klook.com') ? 'www.klook.com' : 'www.trip.com';
+      url.pathname = url.pathname.replace(/^\/(zh-TW|zh-HK|zh-CN|en-US|en-SG|en|ja|ko|th|vi|id|ms)(?=\/|$)/, '').replace(/\/$/, '') || '/';
+      for (const key of [...url.searchParams.keys()]) {
+        if (['aid','allianceid','sid','trip_sub1','trip_sub3','aff_label1','aff_label2','curr','currency'].includes(key.toLowerCase())) url.searchParams.delete(key);
+      }
+      url.searchParams.sort();
+      return url.href;
+    } catch (_) { return null; }
+  }
+
+  function preferredLink(entry) {
+    const value = entry?.markets?.[market] || entry?.markets?.DEFAULT;
+    try {
+      const url = new URL(value);
+      if (url.protocol === 'https:' && !url.username && !url.password) return value;
+    } catch (_) {}
+    return null;
+  }
+
+  function loadCatalog() {
+    if (catalogPromise) return catalogPromise;
+    catalogPromise = fetchJson('https://raw.githubusercontent.com/qn5566/ActivityEvent/main/affiliate_links.json', 8000).then(value => {
+      if (value?.version !== 1 || !value.links || !value.aliases) throw new Error('Invalid booking catalog');
+      catalog = value;
+      catalogDestinations.clear();
+      for (const entry of Object.values(catalog.links)) {
+        const destination = canonicalDestination(entry.destinationUrl);
+        if (!destination) continue;
+        if (!catalogDestinations.has(destination)) catalogDestinations.set(destination, []);
+        catalogDestinations.get(destination).push(entry);
+      }
+      refresh();
+      return true;
+    }).catch(() => { catalogPromise = null; return false; });
+    return catalogPromise;
+  }
 
   function destination(value) {
     if (typeof value !== 'string') return value || {};
@@ -89,6 +134,21 @@
   }
 
   function resolve(value, category) {
+    const raw = String(value).replace(/&amp;/g, '&');
+    const reference = raw.startsWith('affiliate:');
+    const key = reference ? raw.slice('affiliate:'.length) : catalog?.aliases?.[raw];
+    const entry = catalog?.links?.[key];
+    if (entry) {
+      const preferred = preferredLink(entry);
+      if (preferred) return preferred;
+      if (reference) value = entry.originalUrl;
+    } else if (reference) {
+      return '';
+    } else {
+      const candidates = catalogDestinations.get(canonicalDestination(raw)) || [];
+      const targets = new Set(candidates.map(preferredLink).filter(Boolean));
+      if (targets.size === 1) return [...targets][0];
+    }
     let url;
     try { url = new URL(String(value), scope.location?.href || 'https://taiwantravelinfo.github.io/'); } catch (_) { return value; }
     if (url.protocol !== 'https:' && url.protocol !== 'http:') return value;
@@ -176,7 +236,7 @@
     originalLinks.set(anchor, {source, rendered});
     if (rendered !== href) anchor.setAttribute('href', rendered);
     const parsed = (() => {try {return new URL(rendered);} catch (_) {return null;}})();
-    if (!parsed || !/(^|\.)(klook\.com|trip\.com|tpk\.lu|affckr\.site|afftck\.com|aftck\.com|affclkr\.online|afftkr\.site|vbtrax\.com|linkgo\.one|affone\.site)$/.test(parsed.hostname)) return;
+    if (!parsed || !/(^|\.)(klook\.com|trip\.com|tpk\.lu|tp\.st|tp\.media|affckr\.site|afftck\.com|aftck\.com|affclkr\.online|afftkr\.site|vbtrax\.com|linkgo\.one|affone\.site)$/.test(parsed.hostname)) return;
     const rel = new Set((anchor.getAttribute('rel') || '').split(/\s+/).filter(Boolean));
     ['sponsored','noopener','noreferrer'].forEach(value => rel.add(value));
     anchor.setAttribute('rel', [...rel].join(' '));
@@ -238,7 +298,7 @@
     container.appendChild(label);
   }
 
-  scope.AffiliateMarket = {get market() {return market;}, config, link, resolve, refresh, selectMarket, mount, regionForCountry:country=>regionForCountry(config,country)};
+  scope.AffiliateMarket = {get market() {return market;}, get catalogReady() {return catalog !== null;}, config, link, resolve, refresh, selectMarket, mount, loadCatalog, regionForCountry:country=>regionForCountry(config,country)};
 
   async function init() {
     // Keep the shared language bar dedicated to language selection.
@@ -250,6 +310,7 @@
     }
     mount(controls);
     refresh();
+    loadCatalog();
     // Capture normal, modified and middle clicks before inline handlers use stale URLs.
     ['click','auxclick'].forEach(type => document.addEventListener(type, event => {
       const anchor = event.target.closest?.('a[href]');
