@@ -15,4 +15,17 @@
   gtmScript.async = true;
   gtmScript.src = `https://www.googletagmanager.com/gtm.js?id=${gtmContainerId}`;
   document.head.appendChild(gtmScript);
+
+  // Travelpayouts integration shared by the website and app pages.
+  const travelpayoutsScript = document.createElement('script');
+  travelpayoutsScript.async = true;
+  travelpayoutsScript.setAttribute('nowprocket', '');
+  travelpayoutsScript.setAttribute('data-noptimize', '1');
+  travelpayoutsScript.setAttribute('data-cfasync', 'false');
+  travelpayoutsScript.setAttribute('data-wpfc-render', 'false');
+  travelpayoutsScript.setAttribute('seraph-accel-crit', '1');
+  travelpayoutsScript.setAttribute('data-no-defer', '1');
+  travelpayoutsScript.setAttribute('data-cmp-ab', '2');
+  travelpayoutsScript.src = 'https://tpembars.com/NjE3MDM0.js?t=617034';
+  document.head.appendChild(travelpayoutsScript);
 })();
