@@ -619,6 +619,7 @@
   <script src="js/favorites.js"></script>
   <script src="js/rankings_full_data.js"></script>
   <script src="js/content_loader.js"></script>
+  <script src="js/ranking_i18n.js"></script>
   <script>
     let currentScenario = "all";
     let currentTopicId = "drinks";
@@ -982,7 +983,7 @@
           const url = new URL(link?.url);
           if (url.protocol === "https:" || url.protocol === "http:") {
             const escape = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-            return `<a href="${escape(url.href)}" target="_blank" rel="noopener noreferrer" class="btn-action-cta btn-dining-cta" style="width: 100%; padding: 7px 8px; font-size: 11px; text-align: center; justify-content: center; text-decoration: none;">${escape(link.label || "官方門市")} ➔</a>`;
+            return `<a href="${escape(url.href)}" target="_blank" rel="noopener noreferrer" class="btn-action-cta btn-dining-cta" style="width: 100%; padding: 7px 8px; font-size: 11px; text-align: center; justify-content: center; text-decoration: none;">${escape(RankingUI.officialLabel(link.label))} ➔</a>`;
           }
         } catch (_) {}
       }
@@ -991,7 +992,7 @@
       if (currentTopicId === "drinks") {
         const cleanName = (item.name || "").replace(/（.*）/, '').trim();
         const uberUrl = `https://www.ubereats.com/tw/search?q=${encodeURIComponent(cleanName)}`;
-        return `<a href="${uberUrl}" target="_blank" rel="noopener noreferrer" class="btn-action-cta btn-ubereats-cta" style="width: 100%; padding: 7px 8px; font-size: 11px; text-align: center; justify-content: center; text-decoration: none;">🛵 找外送 ➔</a>`;
+        return `<a href="${uberUrl}" target="_blank" rel="noopener noreferrer" class="btn-action-cta btn-ubereats-cta" style="width: 100%; padding: 7px 8px; font-size: 11px; text-align: center; justify-content: center; text-decoration: none;">🛵 ${RankingUI.t("delivery")} ➔</a>`;
       }
 
       // 2. 外國旅客必買伴手禮 Top 20：按鈕改為「Uber Eats 外送送到府」
@@ -1000,48 +1001,48 @@
         const uberUrl = typeof AFFILIATE_HUB !== "undefined" && AFFILIATE_HUB.getUberEatsUrl
           ? AFFILIATE_HUB.getUberEatsUrl(cleanName)
           : `https://www.ubereats.com/tw/search?q=${encodeURIComponent(cleanName)}`;
-        return `<a href="${uberUrl}" target="_blank" rel="noopener noreferrer" class="btn-action-cta btn-ubereats-cta" style="width: 100%; padding: 7px 8px; font-size: 11px; text-align: center; justify-content: center; text-decoration: none;">🛵 外送送到府 ➔</a>`;
+        return `<a href="${uberUrl}" target="_blank" rel="noopener noreferrer" class="btn-action-cta btn-ubereats-cta" style="width: 100%; padding: 7px 8px; font-size: 11px; text-align: center; justify-content: center; text-decoration: none;">🛵 ${RankingUI.t("deliveryHome")} ➔</a>`;
       }
 
       // 3. 外國人最愛包車景點：按鈕寫「看行程」
       if (currentTopicId === "charter" || ctaType === "charter") {
         const url = typeof AFFILIATE_HUB !== "undefined" ? AFFILIATE_HUB.getCharterUrl() : "#";
-        return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="btn-action-cta btn-charter-cta" style="width: 100%; padding: 7px 8px; font-size: 11px; text-align: center; justify-content: center; background: #0284C7; color: #FFFFFF; text-decoration: none;">🚗 看行程 ➔</a>`;
+        return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="btn-action-cta btn-charter-cta" style="width: 100%; padding: 7px 8px; font-size: 11px; text-align: center; justify-content: center; background: #0284C7; color: #FFFFFF; text-decoration: none;">🚗 ${RankingUI.t("itinerary")} ➔</a>`;
       }
 
       // 4. 溫泉度假：按鈕寫「預定飯店」
       if (currentTopicId === "hotspring") {
         const url = typeof AFFILIATE_HUB !== "undefined" ? AFFILIATE_HUB.getTripSearchUrl(name) : "#";
-        return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="btn-action-cta btn-trip-cta" style="width: 100%; padding: 7px 8px; font-size: 11px; text-align: center; justify-content: center; background: #EA580C; color: #FFFFFF; text-decoration: none;">🏨 預定飯店 ➔</a>`;
+        return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="btn-action-cta btn-trip-cta" style="width: 100%; padding: 7px 8px; font-size: 11px; text-align: center; justify-content: center; background: #EA580C; color: #FFFFFF; text-decoration: none;">🏨 ${RankingUI.t("hotel")} ➔</a>`;
       }
 
       // 5. 神級平價設計青年旅舍：按鈕寫「訂房去」，跳到 Booking.com 分潤
       if (currentTopicId === "hostel") {
         const url = typeof AFFILIATE_HUB !== "undefined" ? AFFILIATE_HUB.getHotelUrl(name) : "https://www.booking.com";
-        return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="btn-action-cta btn-booking-cta" style="width: 100%; padding: 7px 8px; font-size: 11px; text-align: center; justify-content: center; text-decoration: none;">🏨 訂房去 ➔</a>`;
+        return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="btn-action-cta btn-booking-cta" style="width: 100%; padding: 7px 8px; font-size: 11px; text-align: center; justify-content: center; text-decoration: none;">🏨 ${RankingUI.t("room")} ➔</a>`;
       }
 
       // 6. 藥妝直購
       if (ctaType === "drugstore") {
         const url = typeof AFFILIATE_HUB !== "undefined" ? AFFILIATE_HUB.getDrugstoreUrl() : "#";
-        return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="btn-action-cta btn-souvenir-cta" style="width: 100%; padding: 7px 8px; font-size: 11px; text-align: center; justify-content: center; text-decoration: none;">💄 藥妝直購 ➔</a>`;
+        return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="btn-action-cta btn-souvenir-cta" style="width: 100%; padding: 7px 8px; font-size: 11px; text-align: center; justify-content: center; text-decoration: none;">💄 ${RankingUI.t("drugstore")} ➔</a>`;
       }
 
       // 7. 餐廳美食預約
       if (ctaType === "dining") {
         const url = typeof AFFILIATE_HUB !== "undefined" ? AFFILIATE_HUB.getDiningUrl() : "#";
-        return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="btn-action-cta btn-dining-cta" style="width: 100%; padding: 7px 8px; font-size: 11px; text-align: center; justify-content: center; text-decoration: none;">🍽️ 訂位優惠 ➔</a>`;
+        return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="btn-action-cta btn-dining-cta" style="width: 100%; padding: 7px 8px; font-size: 11px; text-align: center; justify-content: center; text-decoration: none;">🍽️ ${RankingUI.t("dining")} ➔</a>`;
       }
 
       // 8. 飯店比價
       if (ctaType === "trip" || ctaType === "hotel") {
         const url = typeof AFFILIATE_HUB !== "undefined" ? AFFILIATE_HUB.getTripSearchUrl(name) : "#";
-        return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="btn-action-cta btn-trip-cta" style="width: 100%; padding: 7px 8px; font-size: 11px; text-align: center; justify-content: center; text-decoration: none;">🏨 預定飯店 ➔</a>`;
+        return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="btn-action-cta btn-trip-cta" style="width: 100%; padding: 7px 8px; font-size: 11px; text-align: center; justify-content: center; text-decoration: none;">🏨 ${RankingUI.t("hotel")} ➔</a>`;
       }
 
       // 9. 一般門票活動（一律寫「預定去」，絕不寫任何 Klook 預約）
       const url = typeof AFFILIATE_HUB !== "undefined" ? AFFILIATE_HUB.getSearchUrl(name) : "#";
-      return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="btn-action-cta btn-klook-cta" style="width: 100%; padding: 7px 8px; font-size: 11px; text-align: center; justify-content: center; text-decoration: none;">⚡ 預定去 ➔</a>`;
+      return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="btn-action-cta btn-klook-cta" style="width: 100%; padding: 7px 8px; font-size: 11px; text-align: center; justify-content: center; text-decoration: none;">⚡ ${RankingUI.t("book")} ➔</a>`;
     }
 
     function renderRankingsPage() {
@@ -1110,7 +1111,7 @@
               </span>
 
               <!-- 名次星星底色徽章 (右上角) -->
-              <div class="rank-star-badge" style="position: absolute; top: 6px; right: 6px; z-index: 2;" title="名次第 ${item.rank} 名">
+              <div class="rank-star-badge" style="position: absolute; top: 6px; right: 6px; z-index: 2;" title="${RankingUI.t('rank')} #${item.rank}">
                 <img src="assets/star_rank_badge.png" alt="Star" class="rank-star-img">
                 <span class="rank-star-number ${isDoubleDigit ? 'double-digit' : ''}">${item.rank}</span>
               </div>
@@ -1131,7 +1132,7 @@
                   ${item.rate || item.rating ? `★ ${item.rate || item.rating}` : ""}
                 </span>
                 <span style="font-size: 10.5px; color: #64748B; font-weight: 700;">
-                  Rank #${item.rank}
+                  ${RankingUI.t("rank")} #${item.rank}
                 </span>
               </div>
 
@@ -1153,7 +1154,7 @@
               <!-- 手搖飲專屬：必喝三樣 (精簡不疲勞，避免過多冗長文字) -->
               ${item.mustDrink ? `
                 <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 5px 8px; margin: 4px 0 6px 0; min-width: 0;">
-                  <div style="font-size: 10px; font-weight: 800; color: #0284C7; margin-bottom: 2px;">🧋 必喝推薦 (Top 3)</div>
+                  <div style="font-size: 10px; font-weight: 800; color: #0284C7; margin-bottom: 2px;">🧋 ${RankingUI.t("mustDrink")}</div>
                   <div style="font-size: 11px; color: #334155; line-height: 1.45; display: flex; flex-direction: column; gap: 2px;">
                     ${item.mustDrink.map(d => `<span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${d}">・${d}</span>`).join('')}
                   </div>
@@ -1176,7 +1177,7 @@
 
               <!-- 價格/消費區間 -->
               <div style="margin-top: auto; padding-top: 4px; font-size: 11px; font-weight: 700; color: #0F172A;">
-                <span>${item.price || "消費依現場為準"}</span>
+                <span>${RankingUI.price(item.price)}</span>
               </div>
             </div>
 
@@ -1185,8 +1186,8 @@
               <div style="flex: 1; min-width: 0;">
                 ${ctaBtnHtml}
               </div>
-              <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="btn-action-cta btn-map-guide" style="padding: 6px 8px; font-size: 11px; flex-shrink: 0;" title="Map">
-                📍 Map
+              <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="btn-action-cta btn-map-guide" style="padding: 6px 8px; font-size: 11px; flex-shrink: 0;" title="${RankingUI.t('map')}">
+                📍 ${RankingUI.t("map")}
               </a>
             </div>
           </div>

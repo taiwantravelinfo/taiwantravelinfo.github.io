@@ -300,12 +300,19 @@
   <script>
     let activeZone = "北部";
     let activeCity = "台北市";
-    let searchKeyword = "";
+    const initialSearchQuery = (new URLSearchParams(window.location.search).get("q") || "").trim();
+    let searchKeyword = initialSearchQuery.toLowerCase();
 
     // 地理區與縣市均採單一選取，不提供「全部」。
     const REGION_CATEGORIES = ["北部", "中部", "南部", "東部", "離島"].map(id => ({ id }));
 
     document.addEventListener("DOMContentLoaded", async () => {
+      const requestedCity = new URLSearchParams(window.location.search).get('city');
+      const initialCity = SpotExplorer.cities.find(city => city.key === SpotExplorer.cityKey(requestedCity));
+      if (initialCity) {
+        activeCity = initialCity.key;
+        activeZone = { north: '北部', central: '中部', south: '南部', east: '東部', islands: '離島' }[initialCity.region];
+      }
       renderRegionButtons();
       renderCitySubButtons();
       renderSpots();
@@ -319,6 +326,7 @@
     function setupSearch() {
       const input = document.getElementById("spots-search-input");
       if (!input) return;
+      input.value = initialSearchQuery;
       input.addEventListener("input", (e) => {
         searchKeyword = e.target.value.trim().toLowerCase();
         renderSpots();
@@ -396,7 +404,9 @@
           CityRegions.localizedName(item.city, 'en').toLowerCase().includes(searchKeyword) ||
           (item.desc && item.desc.toLowerCase().includes(searchKeyword)) ||
           (item.tag && item.tag.toLowerCase().includes(searchKeyword));
-        return matchZone && matchCity && matchKeyword;
+        return (initialSearchQuery && searchKeyword)
+          ? matchKeyword
+          : matchZone && matchCity && matchKeyword;
       });
 
       if (countEl) countEl.textContent = "";
@@ -417,6 +427,7 @@
       container.innerHTML = filtered.slice(0, limit).map(item => {
         const escape = SpotExplorer.escapeHtml;
         const tags = (Array.isArray(item.Tags) ? item.Tags : (item.tag || '').split(' · ')).filter(Boolean).slice(0, 2);
+        const detailUrl = escape(SpotExplorer.detailUrl(item, { city: activeCity, q: searchKeyword }));
 
         return `
           <div class="spot-card-6col">
@@ -429,7 +440,7 @@
                       style="position: absolute; bottom: 8px; right: 8px; width: 32px; height: 32px; z-index: 3;">
                 <img src="assets/icon_heart_sparkle.png" alt="favorite" class="fav-sparkle-icon ${typeof FavoritesManager !== 'undefined' && FavoritesManager.isFavorited(item.name) ? 'active' : ''}">
               </button>
-              <img src="${escape(item.img)}" alt="${escape(item.name)}" loading="lazy">
+              <a href="${detailUrl}" aria-label="${escape(item.name)}"><img src="${escape(item.img)}" alt="${escape(item.name)}" loading="lazy"></a>
               <span style="position: absolute; top: 8px; left: 8px; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(4px); color: #FFF; font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 6px;">
                 ${escape(CityRegions.localizedName(item.city, getWebLang()))}
               </span>
@@ -443,7 +454,7 @@
               </div>` : ''}
 
               <h3 class="spot-card-title" title="${escape(item.name)}">
-                ${escape(item.name)}
+                <a href="${detailUrl}" style="color: inherit; text-decoration: none;">${escape(item.name)}</a>
               </h3>
 
               <p class="spot-card-desc" title="${escape(item.desc)}">

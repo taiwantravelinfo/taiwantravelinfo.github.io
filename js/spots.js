@@ -110,6 +110,14 @@ const SpotExplorer = (() => {
     };
   }
 
+  function detailUrl(spot, { city = spot.city, q = '' } = {}) {
+    const lang = typeof getWebLang === 'function' ? getWebLang() : 'zh-TW';
+    const params = new URLSearchParams({ id: String(spot.id), lang });
+    if (city) params.set('city', city);
+    if (q) params.set('q', q);
+    return `spot_info.html?${params.toString()}`;
+  }
+
   function actions(spot, compact = false) {
     const urls = links(spot), id = escapeHtml(spot.id);
     if (compact) {
@@ -180,5 +188,5 @@ const SpotExplorer = (() => {
     }
   });
 
-  return { cities, bundled, normalize, getCities, groupByCity, matchesCity, matchesRegion, cityKey, escapeHtml, links, actions, openDriver };
+  return { cities, bundled, normalize, getCities, groupByCity, matchesCity, matchesRegion, cityKey, escapeHtml, links, detailUrl, actions, openDriver };
 })();

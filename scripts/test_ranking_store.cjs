@@ -20,7 +20,9 @@ function render(item) {
     },
     FavoritesManager: { isFavorited: () => false, buttonAttributes: () => '' }
   };
-  vm.runInNewContext(`${functions}\nrenderRankingsPage();`, context);
+  vm.createContext(context);
+  vm.runInContext(fs.readFileSync('js/ranking_i18n.js', 'utf8'), context);
+  vm.runInContext(`${functions}\nrenderRankingsPage();`, context);
   return grid.innerHTML;
 }
 

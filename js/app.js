@@ -397,13 +397,10 @@ function setupSearchHub() {
 }
 
 function executeSearch(query) {
-  currentSearchQuery = (query || "").trim();
-  waterfallLoadedCount = WATERFALL_PAGE_SIZE;
-
-  const wf = document.getElementById("city-spots");
-  if (wf) wf.scrollIntoView({ behavior: "smooth" });
-
-  renderWaterfallCards();
+  const params = new URLSearchParams({ lang: currentLang });
+  const keyword = (query || "").trim();
+  if (keyword) params.set("q", keyword);
+  window.location.href = `spots.html?${params.toString()}`;
 }
 
 /* =========================================================
