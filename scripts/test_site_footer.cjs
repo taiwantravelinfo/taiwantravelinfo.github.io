@@ -25,7 +25,7 @@ test('footer translations cover every selectable locale and replace text without
     assert.equal(title['aria-label'],title.title);
   }
 });
-test('all eleven main pages load the shared footer module and expose all seven stable links', () => {
+test('all main pages load the shared footer module and expose all seven stable links', () => {
   let count=0;
   for(const file of fs.readdirSync('.').filter(f=>f.endsWith('.html'))) {
     const html=fs.readFileSync(file,'utf8');
@@ -38,7 +38,9 @@ test('all eleven main pages load the shared footer module and expose all seven s
     assert.ok(footer.includes('themes.html?theme=railway'),file);
     assert.ok(!footer.includes('Taste the stars')&&!footer.includes('QUICK LINKS</span>'),file);
   }
-  assert.equal(count,11);
+  const mainPages = fs.readdirSync('.').filter(file => file.endsWith('.html')
+    && fs.readFileSync(file,'utf8').includes('data-nav-key="navSpots"'));
+  assert.equal(count,mainPages.length);
 });
 
 test('footer reads URL and stored language on pages without the content loader', () => {

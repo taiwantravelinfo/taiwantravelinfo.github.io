@@ -10,9 +10,35 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <title>台灣吃喝玩樂 Taiwan Roam - Refined iOS UI</title>
-  
+  <!-- Site identity and sharing: maintained by scripts/sync_site_metadata.py -->
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96x96.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+  <meta name="description" content="探索台灣景點、在地美食、全台活動與旅行靈感。 / Explore Taiwan attractions, food, events and travel ideas.">
+  <link rel="canonical" href="https://taiwantravelinfo.github.io/app/index.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="台灣吃喝玩樂 Taiwan Roam">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="台灣吃喝玩樂 Taiwan Roam - Refined iOS UI">
+  <meta property="og:description" content="探索台灣景點、在地美食、全台活動與旅行靈感。 / Explore Taiwan attractions, food, events and travel ideas.">
+  <meta property="og:url" content="https://taiwantravelinfo.github.io/app/index.html">
+  <meta property="og:image" content="https://taiwantravelinfo.github.io/assets/social-share.jpg">
+  <meta property="og:image:secure_url" content="https://taiwantravelinfo.github.io/assets/social-share.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="台灣吃喝玩樂 Taiwan Roam — Taiwan travel, food and events">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="台灣吃喝玩樂 Taiwan Roam - Refined iOS UI">
+  <meta name="twitter:description" content="探索台灣景點、在地美食、全台活動與旅行靈感。 / Explore Taiwan attractions, food, events and travel ideas.">
+  <meta name="twitter:image" content="https://taiwantravelinfo.github.io/assets/social-share.jpg">
+  <meta name="twitter:image:alt" content="台灣吃喝玩樂 Taiwan Roam — Taiwan travel, food and events">
+  <script src="../js/site-meta.js" defer></script>
+  <!-- End site identity and sharing -->
   <style>
-    
+
     /* =========================================================
        🎨 參考圖片專屬配色方案 (Reference: media_1792387460174_51c0df86.png)
        - 主色：熱帶蔚藍海島藍 (Vibrant Sky Blue / Cyan #38BDF8 ➔ #0284C7)
@@ -30,19 +56,19 @@
       --cyan-ice: #E0F2FE;
       --cyan-border: #BAE6FD;
       --cyan-glow: rgba(56, 189, 248, 0.35);
-      
+
       --accent-turquoise: #0284C7;
       --accent-turquoise-light: #F0F9FF;
       --accent-turquoise-border: #BAE6FD;
       --accent-gold: #FBBF24;
       --coral-orange: #FF6F61;
       --coral-gradient: linear-gradient(135deg, #FF6F61 0%, #FA5A4B 100%);
-      
+
       --text-heading: #0F172A;
       --text-body: #334155;
       --text-muted: #94A3B8;
       --text-light: #64748B;
-      
+
       --radius-xs: 8px;
       --radius-sm: 14px;
       --radius-md: 20px;
@@ -351,7 +377,6 @@
       margin-top: -32px;
       z-index: 20;
     }
-
 
     * {
       box-sizing: border-box;
@@ -794,7 +819,7 @@
       display: none;
       padding: 14px 18px 24px;
     }
-    
+
     /* 16 大主題專區卡片升級為圖二/圖三奢華大圖卡牌 */
     .themes-big-grid {
       display: grid;
@@ -855,7 +880,6 @@
       color: #FFFFFF;
       pointer-events: none;
     }
-
 
     /* =========================================================
        7. 底部 5 大導覽列：首頁 ｜ 精選 ｜ 地區 ｜ 收藏 ｜ 留言
@@ -953,7 +977,7 @@
       box-shadow: 0 -15px 45px rgba(15, 23, 42, 0.08);
     }
     .detail-glass-card::-webkit-scrollbar { display: none; }
-    
+
     .detail-location-badge {
       display: inline-flex;
       align-items: center;
@@ -1218,7 +1242,7 @@
         border: none;
       }
     }
-  
+
     /* 16 大主題子頁面深度強化樣式 */
     .subpage-pill-scroll {
       display: flex;
@@ -1294,7 +1318,6 @@
       background: #F1EDE7;
     }
 
-  
     /* =========================================================
        🏮 節慶動態主題色彩系統 (紅色春節 / 黑色煙火跨年 / 琥珀中秋 / 翡翠端午 / 冰藍耶誕)
        ========================================================= */
@@ -1349,7 +1372,7 @@
       scrollbar-width: none;
     }
     .fest-dynamic-pills-bar::-webkit-scrollbar { display: none; }
-    
+
     .fest-dyn-pill-btn {
       white-space: nowrap;
       padding: 8px 16px;
@@ -1387,7 +1410,6 @@
       margin-bottom: 24px;
     }
 
-    
     /* =========================================================
        💎 全 App 旗艦級晶透毛玻璃 (Apple iOS / Dribbble Glassmorphism)
        ========================================================= */
@@ -1627,7 +1649,6 @@
       letter-spacing: 0.5px;
     }
 
-
     /* 滿版無死角大圖特色介紹容器 (替代圖四文字方塊) */
     .fest-feature-immersive-banner {
       position: relative;
@@ -1650,7 +1671,6 @@
       position: relative;
       z-index: 2;
     }
-
 
     /* =========================================================
        ✨ 品牌標題防擠壓排版 + 簡潔「排行榜」按鈕 (無任何跳行)
@@ -2127,7 +2147,6 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-
 
     /* =========================================================
        🎨 用戶指定整體配色 (參考圖二右下：整體按鈕配色)
@@ -2682,7 +2701,6 @@
       transform: translateY(-1px);
     }
 
-
     /* =========================================================
        8. 外國旅客交流留言板 (Global Travelers Community Lounge)
        ========================================================= */
@@ -2847,7 +2865,6 @@
       font-size: 11px;
     }
 
-  
     /* 十六大主題頂部最佳觀看比例 (190px，不遮擋內容) */
     .detail-hero-stage-img2 {
       height: 190px !important;
@@ -2860,7 +2877,6 @@
       height: 100%;
       object-fit: cover;
     }
-
 
     /* =========================================================
        🌟 活潑可愛互動、無黑框、奢華柔和陰影與專屬按鈕配色系統
@@ -3024,7 +3040,6 @@
       transform: translateX(-50%) translateY(0);
     }
 
-
     /* Taiwan Roam App Icon 輕柔可愛浮動晃動動畫 (依使用者需求營造超萌可愛感) */
     @keyframes iconCuteFloat {
       0% { transform: translateY(0px) rotate(0deg) scale(1); }
@@ -3049,7 +3064,6 @@
       transform: scale(1.02);
     }
 
-  
     /* 專題大圖左上角嚴格刪除返回箭頭，避免破壞風景體感，頂部已有「← 返回精選專題」導航列 */
     .circle-icon-btn-frosted:not([onclick*="Fav"]):not([onclick*="fav"]),
     #subpage-inline-content button[onclick*="close"],
@@ -3079,7 +3093,7 @@
     .boba-anim-1 { animation: bobaWiggle1 2.8s ease-in-out infinite; }
     .boba-anim-2 { animation: bobaWiggle2 3.2s ease-in-out infinite; }
     .boba-anim-3 { animation: bobaWiggle3 2.5s ease-in-out infinite; }
-  
+
     /* 專題大圖左上角嚴格刪除返回箭頭，避免破壞風景體感，頂部已有「← 返回精選專題」導航列 */
     .circle-icon-btn-frosted:not([onclick*="Fav"]):not([onclick*="fav"]),
     #subpage-inline-content button[onclick*="close"],
