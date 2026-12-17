@@ -21,6 +21,28 @@ document.addEventListener("DOMContentLoaded", () => {
   lang = lang || "zh-TW";
   // Remember URL language when following links to another page.
   try { localStorage.setItem("taiwan_travel_lang", lang); } catch (e) {}
+
+  // The desktop download button is hidden on narrow screens, so keep the
+  // official store links available inside the shared mobile navigation.
+  const badgeLanguages = ["zh-TW", "en", "ja", "ko", "th", "de", "es"];
+  const badgeLanguage = badgeLanguages.includes(lang) ? lang : "en";
+  const downloadLabel = (WEB_I18N[lang] || WEB_I18N.en).btnDownload;
+  const navList = nav.querySelector(".nav-menu");
+  if (navList && !navList.querySelector(".mobile-app-downloads")) {
+    const downloads = document.createElement("li");
+    downloads.className = "mobile-app-downloads";
+    downloads.innerHTML = `
+      <p class="mobile-app-downloads__title">${downloadLabel}</p>
+      <div class="mobile-app-downloads__links">
+        <a href="https://apps.apple.com/us/app/id6446348643" target="_blank" rel="noopener noreferrer" aria-label="Download on the App Store">
+          <img src="assets/app-badges/apple-${badgeLanguage}.svg" alt="Download on the App Store" width="150" height="50">
+        </a>
+        <a href="https://play.google.com/store/apps/details?id=com.meetstudio.event" target="_blank" rel="noopener noreferrer" aria-label="Get it on Google Play">
+          <img src="assets/app-badges/google-${badgeLanguage}.png" alt="Get it on Google Play" width="180" height="70">
+        </a>
+      </div>`;
+    navList.appendChild(downloads);
+  }
   updateSiteNavigation(lang);
 
   const page = window.location.pathname.split("/").pop() || "index.html";

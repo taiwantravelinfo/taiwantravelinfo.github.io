@@ -7719,6 +7719,8 @@ body.bg-theme-hotspring .itinerary-duration-badge {
 }
 .site-header #site-navigation { flex-shrink: 0; }
 
+.mobile-app-downloads { display: none; }
+
 .nav-toggle {
   display: none;
   align-items: center;
@@ -7768,6 +7770,12 @@ body.bg-theme-hotspring .itinerary-duration-badge {
     min-height: 44px;
     white-space: normal;
   }
+  #site-navigation .mobile-app-downloads {
+    display: block;
+    margin-top: 8px;
+    padding: 16px 14px 10px;
+    border-top: 1px solid #E2E8F0;
+  }
 }
 
 /* Longer translations can need the compact menu even on wide screens. */
@@ -7799,6 +7807,43 @@ body.bg-theme-hotspring .itinerary-duration-badge {
     min-height: 44px;
     white-space: normal;
   }
+  .site-header.nav-compact #site-navigation .mobile-app-downloads {
+    display: block;
+    margin-top: 8px;
+    padding: 16px 14px 10px;
+    border-top: 1px solid #E2E8F0;
+  }
+
+.mobile-app-downloads__title {
+  margin: 0 0 10px;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.mobile-app-downloads__links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+#site-navigation .mobile-app-downloads__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 50px;
+  padding: 0;
+  border-radius: 8px;
+}
+
+#site-navigation .mobile-app-downloads__links img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: 50px;
+  object-fit: contain;
+}
 
 @media (max-width: 680px) {
   .site-header .header-inner { padding: 0 16px; }
