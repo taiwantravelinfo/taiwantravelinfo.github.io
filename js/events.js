@@ -58,8 +58,8 @@ const EventsPage = (() => {
     for (const key of filterKeys) if (filters[key] && !['all','any'].includes(filters[key])) params.set(key, filters[key]);
     return params;
   }
-  function detailUrl(event) {
-    const params = queryParams(); params.set('id', event.id);
+  function detailUrl(event, keepFilters = true) {
+    const params = queryParams(keepFilters ? state.filters : {}); params.set('id', event.id);
     return `event_info.html?${params}`;
   }
   function badge(timing) { return `<span class="fair-status-badge" style="--status-color:${timing.color}">${esc(timing.label)}</span>`; }
@@ -88,20 +88,139 @@ const EventsPage = (() => {
       img.dataset.failed = 'true'; img.src = 'assets/event-placeholder.svg';
     }));
   }
-  function renderFeatured(now) {
-    const featured = $('event-featured'); if (!featured) return;
-    const visible = EventTimeline.prepareEvents(state.events, { now }).filter(event => event.EventStatus !== 'EventCancelled');
-    const current = visible.filter(event => {
+  const groupKeys = ['christmas','newYear'];
+  const carousel = { slides:[], index:0, paused:false, hovering:false, rendered:'', timer:null };
+  let campaigns;
+  let seasonalKey = '';
+  async function loadCampaigns() {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 3000);
+    try {
+      const response = await fetch('data/event-campaigns.json', { signal:controller.signal });
+      if (!response.ok) return [];
+      const payload = await response.json();
+      return Array.isArray(payload?.campaigns) ? payload.campaigns : [];
+    } catch { return []; }
+    finally { clearTimeout(timeout); }
+  }
+  function pickHighlights(events, configs, now = new Date()) {
+    const instant = new Date(now).getTime();
+    const active = new Map();
+    for (const event of events) {
+      if (event.EventStatus === 'EventCancelled' || event.EventStatus === 'EventPostponed') continue;
       const timing = EventTimeline.statusOf(event, { now });
-      return timing.status === 'ongoing' && timing.end - timing.start < 180 * 86400000 && event.images.length;
-    });
-    const event = current.find(event => /聖誕|耶誕|嘉年華|市集|花海|音樂|festival|market/i.test(event.nameZh || event.name))
-      || current[0] || visible.find(event => event.images.length) || visible[0];
+      if (['ongoing','upcoming'].includes(timing.status)) active.set(event.id, { event, timing });
+    }
+    const campaign = configs.find(config =>
+      EventTimeline.parseEventDate(config?.startsAt)?.getTime() <= instant &&
+      instant < EventTimeline.parseEventDate(config?.endsAt)?.getTime());
+    const fromIds = ids => (Array.isArray(ids) ? [...new Set(ids)] : []).map(id => active.get(id)?.event).filter(Boolean);
+    const featured = fromIds(campaign?.featured).slice(0,5);
+    const groups = Object.fromEntries(groupKeys.map(key => [key, fromIds(campaign?.groups?.[key])]));
+    const seasonal = groupKeys.some(key => groups[key].length);
+    const general = [...active.values()].filter(({ timing }) =>
+      +timing.start <= instant + 30 * 86400000 && timing.end - timing.start < 180 * 86400000);
+    general.sort((a,b) => Number(!!b.event.images.length) - Number(!!a.event.images.length)
+      || Number(b.timing.status === 'ongoing') - Number(a.timing.status === 'ongoing')
+      || (a.timing.status === 'ongoing' ? a.timing.end - b.timing.end : a.timing.start - b.timing.start));
+    const campaignEvents = groupKeys.flatMap(key => groups[key]);
+    const fallback = general.length ? general.map(({ event }) => event) : [...active.values()].map(({ event }) => event);
+    const slides = [...new Set([...featured, ...(seasonal ? campaignEvents : fallback)])].slice(0,5);
+    return { slides, groups, seasonal:seasonal || featured.length > 0 };
+  }
+  function drawSlide(now = new Date(), announce = false) {
+    const featured = $('event-featured');
+    const event = carousel.slides[carousel.index];
+    $('event-carousel-controls').hidden = carousel.slides.length < 2;
+    $('event-slide-count').textContent = event ? t('slideCount', {
+      current:new Intl.NumberFormat(EventsUI.lang()).format(carousel.index + 1),
+      total:new Intl.NumberFormat(EventsUI.lang()).format(carousel.slides.length)
+    }) : '';
+    featured.setAttribute('aria-live', announce ? 'polite' : 'off');
     featured.setAttribute('aria-busy','false');
+    const timing = event && EventTimeline.statusOf(event, { now, lang:EventsUI.lang() });
+    const key = event ? JSON.stringify([event.id,event.name,event.img,timing.status,dateRange(timing),EventsUI.lang()]) : 'empty';
+    if (carousel.rendered === key) return;
+    carousel.rendered = key;
     if (!event) { featured.innerHTML = '<div class="fair-poster"><img src="assets/event-placeholder.svg" alt=""></div>'; return; }
-    const timing = EventTimeline.statusOf(event, { now, lang:EventsUI.lang() });
-    featured.innerHTML = `<a class="fair-poster" href="${esc(detailUrl(event))}"><div class="fair-poster-image"><img src="${esc(event.img)}" alt="${esc(event.images[0]?.Name || event.name)}" fetchpriority="high"><span class="fair-featured-tag">${esc(timing.label)}</span></div><div class="fair-poster-caption"><div><small>${esc(localCity(event.city))} / ${esc(dateRange(timing))}</small><h2>${esc(event.name)}</h2></div><span aria-hidden="true">↗</span></div></a>`;
+    featured.innerHTML = `<a class="fair-poster" href="${esc(detailUrl(event, false))}"><div class="fair-poster-image"><img src="${esc(event.img)}" alt="" fetchpriority="high"><span class="fair-featured-tag">${esc(timing.label)}</span></div><div class="fair-poster-caption"><div><small>${esc(localCity(event.city))} / ${esc(dateRange(timing))}</small><h2>${esc(event.name)}</h2></div><span aria-hidden="true">↗</span></div></a>`;
     bindImageFallback(featured);
+  }
+  function setupCarousel() {
+    const root = $('event-carousel');
+    const rotation = $('event-rotation');
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    carousel.paused = motion.matches;
+    function schedule() {
+      clearInterval(carousel.timer);
+      rotation.textContent = t(carousel.paused ? 'playSlides' : 'pauseSlides');
+      if (carousel.paused || carousel.hovering || document.hidden) return;
+      carousel.timer = setInterval(() => advance(1, false), 6500);
+    }
+    function advance(offset, manual = true) {
+      if (carousel.slides.length < 2) return;
+      carousel.index = (carousel.index + offset + carousel.slides.length) % carousel.slides.length;
+      drawSlide(new Date(), manual);
+      if (manual) schedule();
+    }
+    for (const [id, label, offset] of [['event-prev','previousSlide',-1],['event-next','nextSlide',1]]) {
+      $(id).setAttribute('aria-label',t(label));
+      $(id).addEventListener('click',() => advance(offset));
+    }
+    let pausedAtPointerDown;
+    rotation.addEventListener('pointerdown',() => { pausedAtPointerDown = carousel.paused; });
+    rotation.addEventListener('click', event => {
+      carousel.paused = !(event.detail && pausedAtPointerDown !== undefined ? pausedAtPointerDown : carousel.paused);
+      pausedAtPointerDown = undefined; schedule();
+    });
+    root.addEventListener('focusin',event => {
+      if (root.contains(event.relatedTarget)) return;
+      carousel.paused = true; schedule();
+    });
+    root.addEventListener('mouseenter',() => { carousel.hovering = true; schedule(); });
+    root.addEventListener('mouseleave',() => { carousel.hovering = false; schedule(); });
+    let touchStart;
+    root.addEventListener('touchstart',event => {
+      const touch = event.touches[0]; touchStart = [touch.clientX,touch.clientY];
+    }, { passive:true });
+    root.addEventListener('touchcancel',() => { touchStart = null; });
+    root.addEventListener('touchend',event => {
+      if (!touchStart) return;
+      const touch = event.changedTouches[0], dx = touch.clientX - touchStart[0], dy = touch.clientY - touchStart[1];
+      touchStart = null;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) advance(dx < 0 ? 1 : -1);
+    }, { passive:true });
+    motion.addEventListener('change',event => { if (event.matches) carousel.paused = true; schedule(); });
+    document.addEventListener('visibilitychange',schedule);
+    schedule();
+  }
+  function renderHighlights(now = new Date()) {
+    if (!campaigns) return;
+    const { slides, groups, seasonal } = pickHighlights(state.events, campaigns, now);
+    const selected = carousel.slides[carousel.index]?.id;
+    carousel.slides = slides;
+    carousel.index = Math.max(0, slides.findIndex(event => event.id === selected));
+    drawSlide(now);
+    const key = JSON.stringify([seasonal,EventsUI.lang(),...groupKeys.map(group => groups[group].map(event =>
+      [event.id,event.name,dateRange(EventTimeline.statusOf(event, { now }))]))]);
+    if (seasonalKey === key) return;
+    seasonalKey = key;
+    $('event-hero').classList.toggle('fair-holiday',seasonal);
+    $('event-hero-title').textContent = t(seasonal ? 'seasonal' : 'title1');
+    $('event-hero-title2').hidden = $('event-hero-break').hidden = seasonal;
+    $('event-hero-intro').textContent = t(seasonal ? 'seasonIntro' : 'intro');
+    $('event-seasonal').hidden = !groupKeys.some(group => groups[group].length);
+    function seasonalRow(event) {
+      const timing = EventTimeline.statusOf(event, { now, lang:EventsUI.lang() });
+      return `<li><a href="${esc(detailUrl(event, false))}"><span class="fair-seasonal-meta">${esc([localCity(event.city),dateRange(timing)].filter(Boolean).join(' · '))}</span><strong>${esc(event.name)}</strong><span class="fair-seasonal-arrow" aria-hidden="true">↗</span></a></li>`;
+    }
+    for (const group of groupKeys) {
+      const items = groups[group];
+      $(`event-${group}`).hidden = !items.length;
+      $(`event-${group}-list`).innerHTML = items.slice(0,4).map(seasonalRow).join('');
+      $(`event-${group}-extra`).innerHTML = items.slice(4).map(seasonalRow).join('');
+      $(`event-${group}-more`).hidden = items.length <= 4;
+    }
   }
   function renderList() {
     if (!state.loaded) return;
@@ -115,7 +234,6 @@ const EventsPage = (() => {
     bindImageFallback($('event-grid'));
     document.querySelectorAll('[data-region]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.region === state.filters.region)));
     document.querySelectorAll('[data-status]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.status === state.filters.status)));
-    renderFeatured(now);
   }
   function populateCities() {
     const cities = CityRegions.regions.zh.filter(city => state.filters.region === 'all' || regionOf(city) === state.filters.region);
@@ -193,6 +311,13 @@ const EventsPage = (() => {
     const request = ++generation, detailView = document.body.dataset.eventView === 'detail';
     const status = $('event-load-status'), retry = $('event-retry'), target = $(detailView ? 'event-detail' : 'event-grid');
     status.textContent = t('loading'); retry.hidden = true; target.setAttribute('aria-busy','true');
+    if (!detailView && !campaigns) {
+      loadCampaigns().then(configs => {
+        if (generation !== request) return;
+        campaigns = configs;
+        if (state.loaded) renderHighlights();
+      });
+    }
     try {
       const result = await EventData.load(EventsUI.lang());
       if (generation !== request) return;
@@ -206,7 +331,7 @@ const EventsPage = (() => {
         target.innerHTML = renderDetail(event); bindImageFallback(target);
         document.title = `${event.name}｜Taiwan Roam`;
         document.querySelector('meta[name="description"]').content = event.desc.slice(0,160);
-      } else { populateCities(); renderList(); }
+      } else { populateCities(); renderList(); renderHighlights(); }
     } catch {
       if (generation !== request) return;
       status.textContent = t('error'); retry.hidden = false;
@@ -225,12 +350,12 @@ const EventsPage = (() => {
       const back = new URLSearchParams({ lang:EventsUI.lang() });
       for (const key of filterKeys) if (params.get(key)) back.set(key,params.get(key));
       $('event-back').href = `events.html?${back}`;
-    } else setupFilters();
+    } else { setupFilters(); setupCarousel(); }
     $('event-retry').addEventListener('click',load);
     load();
     function refresh() {
       if (!state.loaded || document.hidden) return;
-      if (!detailView) renderList();
+      if (!detailView) { renderList(); renderHighlights(); }
       else {
         const id = new URLSearchParams(window.location.search).get('id');
         const event = state.events.find(item => item.id === id);
@@ -245,5 +370,5 @@ const EventsPage = (() => {
     document.addEventListener('visibilitychange',refresh);
     window.addEventListener('focus',refresh);
   });
-  return { filterEvents, dateWindow, dateRange, renderCard, renderDetail, regionOf, load };
+  return { filterEvents, dateWindow, dateRange, renderCard, renderDetail, regionOf, load, pickHighlights, loadCampaigns };
 })();

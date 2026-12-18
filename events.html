@@ -106,24 +106,53 @@
   </header>
 
   <main>
-    <section class="fair-hero">
+    <section class="fair-hero" id="event-hero" aria-labelledby="event-page-title">
       <div class="fair-bunting" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div class="fair-container fair-hero-layout">
         <div class="fair-hero-copy">
-          <p class="fair-kicker"><span></span> TAIWAN EVENT FAIR <span></span></p>
-          <h1><span data-events-text="title1">今天，</span><br><span data-events-text="title2">去湊個熱鬧。</span></h1>
-          <p class="fair-intro" data-events-text="intro">從街角市集到山海慶典，把下一個好日子留給台灣。</p>
+          <p class="fair-kicker" data-events-text="featured">近期精選</p>
+          <h1 id="event-page-title"><span id="event-hero-title" data-events-text="title1">今天，</span><br id="event-hero-break"><span id="event-hero-title2" data-events-text="title2">去湊個熱鬧。</span></h1>
+          <p id="event-hero-intro" class="fair-intro" data-events-text="intro">從街角市集到山海慶典，把下一個好日子留給台灣。</p>
           <a class="fair-button fair-button-red" href="#event-program"><span data-events-text="browse">逛逛活動</span><span aria-hidden="true">↗</span></a>
-          <span class="fair-hand-note" aria-hidden="true">A LITTLE DETOUR.<br>A LOT OF GOOD TIMES.</span>
         </div>
-        <div id="event-featured" class="fair-featured" aria-busy="true">
-          <div class="fair-poster fair-poster-placeholder"><img src="assets/event-placeholder.svg" alt=""><p data-events-text="loading">節目單準備中…</p></div>
+        <div class="fair-carousel" id="event-carousel" role="group" aria-labelledby="event-carousel-label">
+          <span class="fair-sr-only" id="event-carousel-label" data-events-text="featured">近期精選</span>
+          <div id="event-featured" class="fair-featured" aria-busy="true">
+            <div class="fair-poster fair-poster-placeholder"><img src="assets/event-placeholder.svg" alt=""><p data-events-text="loading">節目單準備中…</p></div>
+          </div>
+          <div class="fair-carousel-controls" id="event-carousel-controls" hidden>
+            <button type="button" id="event-rotation" data-events-text="pauseSlides">暫停輪播</button>
+            <button type="button" id="event-prev" aria-controls="event-featured">‹</button>
+            <span id="event-slide-count"></span>
+            <button type="button" id="event-next" aria-controls="event-featured">›</button>
+          </div>
         </div>
       </div>
       <div class="fair-awning" aria-hidden="true"></div>
     </section>
+    <section id="event-seasonal" class="fair-container fair-seasonal" aria-labelledby="event-seasonal-title" hidden>
+      <h2 id="event-seasonal-title" data-events-text="seasonal">聖誕跨年嘉年華</h2>
+      <div class="fair-seasonal-grid">
+        <section class="fair-seasonal-group fair-christmas" id="event-christmas" aria-labelledby="event-christmas-title" hidden>
+          <h3 id="event-christmas-title" data-events-text="christmas">聖誕市集與點燈</h3>
+          <ul id="event-christmas-list"></ul>
+          <details id="event-christmas-more" hidden>
+            <summary data-events-text="more">再看一些活動</summary>
+            <ul id="event-christmas-extra"></ul>
+          </details>
+        </section>
+        <section class="fair-seasonal-group fair-new-year" id="event-newYear" aria-labelledby="event-newYear-title" hidden>
+          <h3 id="event-newYear-title" data-events-text="newYear">跨年、演唱會與元旦</h3>
+          <ul id="event-newYear-list"></ul>
+          <details id="event-newYear-more" hidden>
+            <summary data-events-text="more">再看一些活動</summary>
+            <ul id="event-newYear-extra"></ul>
+          </details>
+        </section>
+      </div>
+    </section>
     <section id="event-program" class="fair-container fair-program" aria-labelledby="event-program-title">
-      <div class="fair-program-heading"><div><p class="fair-kicker">PICK YOUR NEXT GOOD DAY</p><h2 id="event-program-title" data-events-text="program">活動節目單</h2></div><span class="fair-ticket-number" aria-hidden="true">ADMIT<br>ONE &amp; ALL</span></div>
+      <div class="fair-program-heading"><div><h2 id="event-program-title" data-events-text="program">活動節目單</h2></div><span class="fair-ticket-number" aria-hidden="true">ADMIT<br>ONE &amp; ALL</span></div>
       <form id="event-filters" class="fair-filter-desk" role="search">
         <label class="fair-search"><span data-events-text="searchLabel">想找什麼活動？</span><div><span aria-hidden="true">⌕</span><input id="event-search" name="q" type="search" data-events-placeholder="search" placeholder="市集、展覽、音樂、節慶…" autocomplete="off"></div></label>
         <label><span data-events-text="city">去哪裡</span><select id="event-city" name="city"><option value="" data-events-text="allCities">全部縣市</option></select></label>

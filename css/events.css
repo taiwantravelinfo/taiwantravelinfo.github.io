@@ -131,3 +131,34 @@
 }
 @media(max-width:380px) { .fair-event-grid { grid-template-columns:1fr; } .fair-card-image { aspect-ratio:1.55; } .fair-card-meta { flex-direction:row; } .fair-status-row { flex-direction:column; } }
 @media(prefers-reduced-motion:reduce) { .events-page * { scroll-behavior:auto !important; transition:none !important; } }
+
+.fair-sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.fair-holiday { background:linear-gradient(125deg,#681f29 0%,#4d2227 48%,#173c30 100%); }
+.fair-holiday .fair-hero-copy h1,
+.fair-holiday .fair-hero-copy .fair-kicker { color:#fff6df; }
+.fair-holiday .fair-hero-copy .fair-intro { color:#fff0db; }
+.fair-holiday .fair-hero-copy .fair-button { background:#fff1d1; color:#681f29; border-color:#fff1d1; }
+.fair-carousel { min-width:0; }
+.fair-carousel .fair-poster { transform:none; border-radius:10px; }
+.fair-carousel .fair-poster-image { overflow:hidden; border-radius:5px; }
+.fair-carousel-controls { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px; margin-top:12px; color:var(--fair-ink); font-size:.85rem; }
+.fair-holiday .fair-carousel-controls { color:#fff6df; }
+.fair-carousel-controls button { min-height:44px; min-width:44px; padding:0 10px; border:1px solid #c8bea7; border-radius:6px; color:var(--fair-ink); background:#fffdf5; font:inherit; cursor:pointer; }
+.fair-carousel-controls button[aria-controls] { font-size:1.45rem; }
+.fair-carousel :focus-visible, .fair-seasonal :focus-visible { outline:3px solid #98753a; outline-offset:3px; }
+.fair-holiday .fair-carousel :focus-visible { outline-color:#ffe293; }
+.fair-seasonal { padding:clamp(32px,5vw,64px) 0; border-bottom:1px solid var(--fair-line); }
+.fair-seasonal h2 { margin:0 0 20px; font-size:clamp(26px,4vw,40px); line-height:1.2; }
+.fair-seasonal-grid { display:flex; flex-wrap:wrap; gap:20px; align-items:flex-start; }
+.fair-seasonal-group { --group-ink:#205442; --group-bg:#ebf2e9; flex:1 1 360px; min-width:0; background:#fffdf5; border:1px solid var(--fair-line); border-radius:10px; overflow:hidden; }
+.fair-new-year { --group-ink:#802d36; --group-bg:#fae9e3; }
+.fair-seasonal-group h3 { margin:0; padding:16px 20px; background:var(--group-bg); color:var(--group-ink); font-size:clamp(18px,2.25vw,24px); line-height:1.35; }
+.fair-seasonal-group ul { margin:0; padding:0 20px; list-style:none; }
+.fair-seasonal-group li + li { border-top:1px solid var(--fair-line); }
+.fair-seasonal-group li a { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:3px 10px; align-items:center; padding:12px 0; color:var(--fair-ink); text-decoration:none; overflow-wrap:anywhere; }
+.fair-seasonal-group li a:hover strong { text-decoration:underline; }
+.fair-seasonal-meta { color:var(--group-ink); font-size:.82rem; grid-column:1; }
+.fair-seasonal-group strong { grid-column:1; }
+.fair-seasonal-arrow { grid-column:2; grid-row:1 / span 2; color:var(--group-ink); }
+.fair-seasonal-group summary { padding:12px 20px; min-height:44px; border-top:1px solid var(--fair-line); color:var(--group-ink); cursor:pointer; font-weight:700; }
+.fair-seasonal-group details[open] ul { background:var(--group-bg); }

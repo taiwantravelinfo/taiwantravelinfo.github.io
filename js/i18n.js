@@ -3,6 +3,8 @@
  * 支援：繁體中文、English、日本語、한국어、Español、Deutsch、ภาษาไทย
  */
 
+const WEB_BRAND_SUBTEXT = "TAIWAN ROAM";
+
 const WEB_I18N = {
   "zh-TW": {
     navMainLabel: "主要導覽",
@@ -14,7 +16,6 @@ const WEB_I18N = {
     navRankings: "排行榜",
     brandName: "台灣吃喝玩樂",
     brandBadge: "Web 官方旗艦",
-    brandSubtext: "TAIWAN WANDERLUST PORTAL",
     navHome: "首頁",
     navThemes: "精選主題",
     navDrinks: "手搖排行 TOP20",
@@ -65,7 +66,6 @@ const WEB_I18N = {
     navRankings: "Rankings",
     brandName: "Taiwan Roam",
     brandBadge: "Official Web Portal",
-    brandSubtext: "TAIWAN WANDERLUST PORTAL",
     navHome: "Home",
     navThemes: "Featured Themes",
     navDrinks: "Top 20 Boba",
@@ -116,7 +116,6 @@ const WEB_I18N = {
     navRankings: "ランキング",
     brandName: "台湾ワンダーラスト",
     brandBadge: "公式ウェブ旗艦店",
-    brandSubtext: "TAIWAN WANDERLUST PORTAL",
     navHome: "ホーム",
     navThemes: "厳選テーマ",
     navDrinks: "タピオカ TOP20",
@@ -167,7 +166,6 @@ const WEB_I18N = {
     navRankings: "랭킹",
     brandName: "대만 여행 허브",
     brandBadge: "웹 공식 포털",
-    brandSubtext: "TAIWAN WANDERLUST PORTAL",
     navHome: "홈",
     navThemes: "추천 테마",
     navDrinks: "버블티 TOP20",
@@ -218,7 +216,6 @@ const WEB_I18N = {
     navRankings: "Rankings",
     brandName: "Taiwan Roam",
     brandBadge: "Portal Oficial Web",
-    brandSubtext: "TAIWAN WANDERLUST PORTAL",
     navHome: "Inicio",
     navThemes: "Temas destacados",
     navDrinks: "Top 20 Té Boba",
@@ -269,7 +266,6 @@ const WEB_I18N = {
     navRankings: "Ranglisten",
     brandName: "Taiwan Roam",
     brandBadge: "Offizielles Webportal",
-    brandSubtext: "TAIWAN WANDERLUST PORTAL",
     navHome: "Startseite",
     navThemes: "Ausgewählte Themen",
     navDrinks: "Top 20 Boba-Tee",
@@ -320,7 +316,6 @@ const WEB_I18N = {
     navRankings: "จัดอันดับ",
     brandName: "ไต้หวันโรห์ม",
     brandBadge: "เว็บพอร์ทัลทางการ",
-    brandSubtext: "TAIWAN WANDERLUST PORTAL",
     navHome: "หน้าแรก",
     navThemes: "ธีมแนะนำ",
     navDrinks: "ชานมไข่มุก TOP 20",
@@ -371,7 +366,6 @@ const WEB_I18N = {
     navRankings: "Xếp hạng",
     brandName: "Taiwan Roam",
     brandBadge: "Cổng Thông Tin Chính Thức",
-    brandSubtext: "TAIWAN WANDERLUST PORTAL",
     navHome: "Trang chủ",
     navThemes: "Chủ đề nổi bật",
     navDrinks: "Top 20 Trà Sữa",
@@ -422,7 +416,6 @@ const WEB_I18N = {
     navRankings: "Kedudukan",
     brandName: "Taiwan Roam",
     brandBadge: "Portal Web Rasmi",
-    brandSubtext: "TAIWAN WANDERLUST PORTAL",
     navHome: "Laman Utama",
     navThemes: "Tema Pilihan",
     navDrinks: "Top 20 Boba",
@@ -473,7 +466,6 @@ const WEB_I18N = {
     navRankings: "Ranggo",
     brandName: "Taiwan Roam",
     brandBadge: "Opisyal na Web Portal",
-    brandSubtext: "TAIWAN WANDERLUST PORTAL",
     navHome: "Home",
     navThemes: "Mga Tampok na Tema",
     navDrinks: "Top 20 Boba",
@@ -524,7 +516,6 @@ const WEB_I18N = {
     navRankings: "रैंकिंग",
     brandName: "Taiwan Roam",
     brandBadge: "आधिकारिक वेब पोर्टल",
-    brandSubtext: "TAIWAN WANDERLUST PORTAL",
     navHome: "होम",
     navThemes: "चुनिंदा थीम",
     navDrinks: "टॉप 20 बोबा",
@@ -575,7 +566,6 @@ const WEB_I18N = {
     navRankings: "Peringkat",
     brandName: "Taiwan Roam",
     brandBadge: "Portal Web Resmi",
-    brandSubtext: "TAIWAN WANDERLUST PORTAL",
     navHome: "Beranda",
     navThemes: "Tema Pilihan",
     navDrinks: "Top 20 Boba",
@@ -1069,7 +1059,7 @@ async function switchLanguage(lang) {
   const brandNameEl = document.querySelector(".brand-name");
   if (brandNameEl) brandNameEl.textContent = core.brandName;
   const brandSubtextEl = document.querySelector(".brand-subtext");
-  if (brandSubtextEl) brandSubtextEl.textContent = core.brandSubtext;
+  if (brandSubtextEl) brandSubtextEl.textContent = WEB_BRAND_SUBTEXT;
 
   updateSiteNavigation(lang);
 

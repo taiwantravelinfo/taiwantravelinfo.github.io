@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台灣吃喝玩樂 聖誕跨年嘉年華版預覽</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-cream: #F4EFE3;
+      --accent-red: #B91C1C;
+      --accent-green: #166534;
+      --accent-gold: #F59E0B;
+      --ink-dark: #2C2621;
+    }
+
+    body {
+      background-color: var(--bg-cream);
+      color: var(--ink-dark);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", sans-serif;
+    }
+
+    /* 頂部紅綠金聖誕嘉年華彩旗（改用 SVG 向量圖形，確保倒三角彩旗完整清晰呈現） */
+    .bunting-bar {
+      height: 24px;
+      background-color: transparent;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='24' viewBox='0 0 90 24'%3E%3Cpolygon points='0,0 30,0 15,22' fill='%23166534'/%3E%3Cpolygon points='30,0 60,0 45,22' fill='%23B91C1C'/%3E%3Cpolygon points='60,0 90,0 75,22' fill='%23D97706'/%3E%3C/svg%3E");
+      background-size: 90px 24px;
+      background-repeat: repeat-x;
+      position: relative;
+      z-index: 30;
+      margin-bottom: -24px;
+      pointer-events: none;
+    }
+
+    /* 電腦版限定：極輕量純 CSS 下雪效果（手機版不載入/不顯示，確保極速讀取） */
+    @media (min-width: 1024px) {
+      .hero-snow-wrap {
+        position: relative;
+        overflow: hidden;
+      }
+      .snow-layer {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 1;
+        background-image:
+          radial-gradient(2px 2px at 12% 18%, rgba(255,255,255,0.85) 50%, transparent 100%),
+          radial-gradient(3px 3px at 28% 42%, rgba(255,255,255,0.75) 50%, transparent 100%),
+          radial-gradient(2px 2px at 45% 15%, rgba(255,255,255,0.8) 50%, transparent 100%),
+          radial-gradient(3px 3px at 63% 68%, rgba(255,255,255,0.7) 50%, transparent 100%),
+          radial-gradient(2px 2px at 78% 25%, rgba(255,255,255,0.9) 50%, transparent 100%),
+          radial-gradient(3px 3px at 91% 54%, rgba(255,255,255,0.65) 50%, transparent 100%),
+          radial-gradient(2px 2px at 20% 82%, rgba(255,255,255,0.75) 50%, transparent 100%),
+          radial-gradient(2.5px 2.5px at 52% 88%, rgba(255,255,255,0.8) 50%, transparent 100%);
+        background-size: 420px 360px;
+        animation: snowfall 16s linear infinite;
+        will-change: transform;
+      }
+      .snow-layer.layer-slow {
+        background-size: 620px 520px;
+        opacity: 0.5;
+        animation-duration: 24s;
+        animation-delay: -6s;
+      }
+      @keyframes snowfall {
+        0% { transform: translateY(-20px) translateX(0); }
+        100% { transform: translateY(360px) translateX(24px); }
+      }
+    }
+    @media (max-width: 1023px) {
+      .snow-layer { display: none; }
+    }
+
+    /* 紅綠金糖果斜紋分隔帶 */
+    .dashed-divider {
+      height: 14px;
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--accent-red) 0px,
+        var(--accent-red) 16px,
+        #FFFFFF 16px,
+        #FFFFFF 26px,
+        var(--accent-green) 26px,
+        var(--accent-green) 42px,
+        #FFFFFF 42px,
+        #FFFFFF 52px
+      );
+      border-top: 2px solid var(--accent-gold);
+      border-bottom: 2px solid var(--accent-gold);
+    }
+
+    /* 拍立得微傾斜與紅綠疊卡陰影 */
+    .polaroid-backplate {
+      position: absolute;
+      inset: 10px 10px -12px 24px;
+      background: linear-gradient(135deg, #166534, #14532D);
+      border: 3px solid #F59E0B;
+      border-radius: 14px;
+      transform: rotate(2.8deg);
+      z-index: 0;
+    }
+    .polaroid-card {
+      position: relative;
+      z-index: 1;
+      transform: rotate(-1deg);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .polaroid-card:hover {
+      transform: rotate(0deg);
+    }
+
+    /* 票券印章 */
+    .ticket-stamp {
+      border: 1.5px solid #6B6257;
+      transform: rotate(4deg);
+    }
+
+    /* 隱藏橫向卷軸 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- 頂部深藍官方公告細條 -->
+  <div class="bg-[#111827] text-white text-[11px] py-1.5 px-4 flex justify-between items-center">
+    <span class="tracking-wide font-medium">🇹🇼 台灣吃喝玩樂 ・ TAIWAN ROAM OFFICIAL</span>
+    <div class="border border-slate-600 rounded-full px-3 py-0.5 text-[11px] font-medium">
+      🌐 繁體中文 (Traditional Chinese) ▾
+    </div>
+  </div>
+
+  <!-- 網站導覽列 -->
+  <!-- 網站導覽列（嚴格保留您的官方 LOGO 與統一 7 大選單，不更動順序與名稱） -->
+  <header class="bg-white/95 backdrop-blur sticky top-0 z-40 border-b border-[#DFD6C5]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <!-- 官方 LOGO（嵌入您的 Group 9.png） -->
+      <a href="index.html" class="flex items-center gap-2.5 shrink-0 no-underline">
+        <img src="Group 9.png" alt="台灣吃喝玩樂 Taiwan Roam"
+          onerror="this.style.display='none'"
+          class="w-9 h-9 rounded-full object-cover border border-[#C4D6E5] bg-[#EBF2F7]" />
+        <div class="leading-tight">
+          <div class="font-black text-[#143250] text-base tracking-tight">台灣吃喝玩樂</div>
+          <div class="text-[9px] font-extrabold tracking-[0.2em] text-[#1B64A8]">TAIWAN ROAM</div>
+        </div>
+      </a>
+
+      <!-- 中間導覽連結：嚴格依照您的 7 大統一選單順序（不加未授權項目） -->
+      <nav class="hidden lg:flex items-center gap-[20px] text-[13px] font-bold text-[#475569]">
+        <a href="index.html" class="hover:text-[#C83E37] transition whitespace-nowrap">首頁</a>
+        <a href="themes.html" class="hover:text-[#C83E37] transition whitespace-nowrap">精選主題</a>
+        <a href="cities.html" class="hover:text-[#C83E37] transition whitespace-nowrap">城市景點</a>
+        <a href="rankings.html" class="hover:text-[#C83E37] transition whitespace-nowrap">排行榜</a>
+        <a href="coffee.html" class="hover:text-[#C83E37] transition whitespace-nowrap">全台咖啡與米其林</a>
+        <a href="taiwan-roam-editorial.html" class="hover:text-[#C83E37] transition whitespace-nowrap">深度採訪</a>
+        <a href="wall.html" class="hover:text-[#C83E37] transition whitespace-nowrap">留言討論</a>
+      </nav>
+
+      <!-- 右側按鈕（純文字無 Emoji） -->
+      <div class="hidden sm:flex items-center gap-4 text-[12px] font-bold text-[#334155]">
+        <a href="https://afftck.com/track/clicks/4459/c627c2bc980522defc8dec23d62e9d47266c4cdf2aabebf00365bb13234652eed671a3ea103a9e71?subid_1=%E5%8F%B0%E7%81%A3%E5%90%83%E5%96%9D%E7%8E%A9%E6%A8%82&subid_2=%E6%97%A5%E6%9C%AC%E5%A0%B1%E5%A0%B1" target="_blank" class="hover:text-[#C83E37] whitespace-nowrap">伴手禮直送</a>
+        <a href="#allEventsSection" class="hover:text-[#C83E37] whitespace-nowrap">App 下載</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 頂部三角彩旗裝飾 -->
+  <div class="bunting-bar"></div>
+
+  <!-- =========================================================================
+       [區塊 1] 頂部 5 檔輪播 HERO BANNER（大圖焦點 × 極簡文字 × 紅綠嘉年華）
+       ========================================================================= -->
+  <section id="heroCarousel" class="hero-snow-wrap bg-gradient-to-br from-[#7F1D1D] via-[#991B1B] to-[#14532D] text-white">
+    <!-- 電腦版專屬輕量下雪層 -->
+    <div class="snow-layer" aria-hidden="true"></div>
+    <div class="snow-layer layer-slow" aria-hidden="true"></div>
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pt-12 pb-14 lg:py-14">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+        <!-- 左側：只顯示「全台活動」與最新活動地點、時間 -->
+        <div class="lg:col-span-3 space-y-5">
+          <div class="inline-block text-[11px] font-extrabold tracking-[0.22em] text-[#FDE68A] border border-[#F59E0B]/60 px-3 py-1 rounded-full">
+            CHRISTMAS CARNIVAL 2026
+          </div>
+          <h1 class="text-5xl sm:text-6xl font-black leading-tight text-white drop-shadow">
+            全台活動
+          </h1>
+          <div class="bg-black/20 border-l-4 border-[#F59E0B] pl-4 py-2.5 rounded-r-lg">
+            <div id="slideMeta" class="text-[15px] font-bold text-[#FEF3C7] leading-relaxed"></div>
+          </div>
+
+          <!-- 5 顆輪播指示點 -->
+          <div class="flex items-center gap-2 pt-2" id="carouselDots"></div>
+        </div>
+
+        <!-- 右側：放大版拍立得輪播主視覺 -->
+        <div class="lg:col-span-9 relative flex justify-center items-center px-2 sm:px-8">
+          <!-- 上一張按鈕 -->
+          <button onclick="changeSlide(-1)" aria-label="上一張"
+            class="absolute left-0 sm:left-1 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white text-[#B91C1C] border-2 border-[#F59E0B] shadow-lg flex items-center justify-center text-2xl font-black hover:bg-[#166534] hover:text-white transition">
+            ‹
+          </button>
+
+          <div class="relative w-full max-w-[840px]">
+            <div class="polaroid-backplate"></div>
+            <article class="polaroid-card bg-white p-3.5 sm:p-4 rounded-xl shadow-[0_24px_50px_rgba(0,0,0,0.35)] border-2 border-[#FDE68A]">
+              <div class="relative h-64 sm:h-[400px] lg:h-[460px] rounded-lg overflow-hidden bg-[#1F2937]">
+                <img id="slideImg" src="" alt="活動主視覺"
+                  onerror="this.src='https://placehold.co/1100x650/166534/FFFFFF?text=TAIWAN+CARNIVAL'"
+                  class="w-full h-full object-cover transition-opacity duration-300" />
+                <span id="slideBadge"
+                  class="absolute top-3.5 right-3.5 bg-[#B91C1C] text-[#FEF3C7] border border-[#FDE68A] text-xs font-black px-3.5 py-1 rounded-full shadow">
+                  本週進行中
+                </span>
+              </div>
+              <div class="flex justify-between items-end mt-3.5 px-1">
+                <div>
+                  <div id="slideCardMeta" class="text-[12px] sm:text-[13px] text-[#166534] font-bold"></div>
+                  <h2 id="slideTitle" class="text-xl sm:text-2xl font-black text-[#231815] mt-0.5"></h2>
+                </div>
+                <a href="#seasonalSplit" class="text-[#B91C1C] text-2xl font-black hover:translate-x-0.5 transition">↗</a>
+              </div>
+            </article>
+          </div>
+
+          <!-- 下一張按鈕 -->
+          <button onclick="changeSlide(1)" aria-label="下一張"
+            class="absolute right-0 sm:right-1 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white text-[#B91C1C] border-2 border-[#F59E0B] shadow-lg flex items-center justify-center text-2xl font-black hover:bg-[#166534] hover:text-white transition">
+            ›
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 紅綠金糖果斜紋分隔帶 -->
+  <div class="dashed-divider"></div>
+
+  <!-- =========================================================================
+       [區塊 2] 獨立雙欄：左邊聖誕市集 20 個 ／ 右邊跨年與元旦 20 個（紅配綠嘉年華）
+       ========================================================================= -->
+  <section id="seasonalSplit" class="max-w-7xl mx-auto px-4 sm:px-6 pt-12 pb-10">
+    <div class="flex flex-wrap justify-between items-end gap-4 mb-6">
+      <div>
+        <div class="text-[11px] font-extrabold tracking-[0.2em] text-[#B91C1C]">
+          MERRY &amp; BRIGHT • 2026–2027 CARNIVAL
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-black text-[#166534] mt-1">
+          聖誕市集 20 選 × 跨年元旦 20 選
+        </h2>
+      </div>
+      <div class="ticket-stamp px-3.5 py-1.5 text-[10px] font-extrabold tracking-widest text-[#B91C1C] border-[#B91C1C] bg-white text-center leading-tight">
+        FESTIVAL<br />SPECIAL
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+      <!-- 左半邊：聖誕市集與點燈 (20 個) -->
+      <div class="bg-[#F0FDF4] border-2 border-[#166534] rounded-2xl p-5 shadow-md">
+        <div class="flex justify-between items-center pb-3 mb-4 border-b-2 border-dashed border-[#86EFAC]">
+          <h3 class="text-lg sm:text-xl font-black text-[#166534]">聖誕市集與點燈</h3>
+          <span class="text-[11px] font-extrabold px-3 py-1 rounded-full bg-[#166534] text-white">共 20 個</span>
+        </div>
+        <div id="xmasList" class="space-y-3"></div>
+      </div>
+
+      <!-- 右半邊：跨年晚會、演唱會與元旦曙光 (20 個) -->
+      <div class="bg-[#FEF2F2] border-2 border-[#B91C1C] rounded-2xl p-5 shadow-md">
+        <div class="flex justify-between items-center pb-3 mb-3 border-b-2 border-dashed border-[#FCA5A5]">
+          <h3 class="text-lg sm:text-xl font-black text-[#B91C1C]">跨年晚會・演唱會・元旦曙光</h3>
+          <span class="text-[11px] font-extrabold px-3 py-1 rounded-full bg-[#B91C1C] text-white">共 20 個</span>
+        </div>
+
+        <!-- 右欄微型分類篩選 -->
+        <div class="flex flex-wrap gap-2 mb-4" id="nyeTabs">
+          <button onclick="filterNye('all', this)" class="px-3 py-1 rounded-full text-[11px] font-bold bg-[#B91C1C] text-white border border-[#B91C1C]">全部 (20)</button>
+          <button onclick="filterNye('跨年', this)" class="px-3 py-1 rounded-full text-[11px] font-bold bg-white text-[#991B1B] border border-[#FCA5A5]">跨年煙火</button>
+          <button onclick="filterNye('演唱會', this)" class="px-3 py-1 rounded-full text-[11px] font-bold bg-white text-[#991B1B] border border-[#FCA5A5]">演唱會</button>
+          <button onclick="filterNye('元旦', this)" class="px-3 py-1 rounded-full text-[11px] font-bold bg-white text-[#991B1B] border border-[#FCA5A5]">元旦曙光</button>
+        </div>
+
+        <div id="nyeList" class="space-y-3"></div>
+      </div>
+    </div>
+
+    <div class="text-center mt-8">
+      <a href="#allEventsSection" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#6B6257] hover:text-[#C83E37] transition">
+        想找更多展覽、燈會或地方小活動？繼續往下逛全台 223 場總覽 ↓
+      </a>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       [區塊 3] 原有圖一區塊：「活動節目單」全台 223 場總覽（獨立往下放）
+       ========================================================================= -->
+  <section id="allEventsSection" class="max-w-7xl mx-auto px-4 sm:px-6 pt-12 pb-24 border-t border-[#DFD6C5]">
+    <div class="flex flex-wrap justify-between items-end gap-4 mb-6">
+      <div>
+        <div class="text-[11px] font-extrabold tracking-[0.2em] text-[#6B6257]">
+          PICK YOUR NEXT GOOD DAY
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-black text-[#2C2621] mt-1">
+          活動節目單
+        </h2>
+      </div>
+      <div class="ticket-stamp px-3.5 py-1.5 text-[10px] font-extrabold tracking-widest text-[#6B6257] text-center leading-tight">
+        ADMIT<br />ONE &amp; ALL
+      </div>
+    </div>
+
+    <!-- 搜尋篩選列 (保留圖一外觀) -->
+    <div class="bg-white border border-[#DFD6C5] rounded-xl p-2 grid grid-cols-1 md:grid-cols-12 gap-2 shadow-sm mb-6">
+      <div class="md:col-span-6 px-3 py-2 border-b md:border-b-0 md:border-r border-[#EAE2D2]">
+        <label class="block text-[10px] font-bold text-[#8A7F72] mb-1">想找什麼活動？</label>
+        <div class="flex items-center gap-2">
+          <span class="text-[#8A7F72] text-sm">🔍</span>
+          <input type="text" placeholder="市集、展覽、音樂、節慶..."
+            class="w-full text-sm text-[#2C2621] placeholder-[#A79E91] focus:outline-none bg-transparent" />
+        </div>
+      </div>
+      <div class="md:col-span-3 px-3 py-2 border-b md:border-b-0 md:border-r border-[#EAE2D2]">
+        <label class="block text-[10px] font-bold text-[#8A7F72] mb-1">去哪裡</label>
+        <select class="w-full text-sm font-medium text-[#2C2621] bg-transparent focus:outline-none">
+          <option>全部縣市</option>
+          <option>台北市</option>
+          <option>新北市</option>
+          <option>桃園市</option>
+          <option>台中市</option>
+          <option>高雄市</option>
+          <option>宜蘭縣</option>
+          <option>金門縣</option>
+        </select>
+      </div>
+      <div class="md:col-span-3 px-3 py-2">
+        <label class="block text-[10px] font-bold text-[#8A7F72] mb-1">什麼時候</label>
+        <select class="w-full text-sm font-medium text-[#2C2621] bg-transparent focus:outline-none">
+          <option>不限日期</option>
+          <option>本週末</option>
+          <option>聖誕期間</option>
+          <option>跨年與元旦</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- 地區分頁 -->
+    <div class="flex items-center gap-6 overflow-x-auto no-scrollbar border-b border-[#E5DEC9] pb-3 mb-4 text-sm font-bold text-[#6B6257]">
+      <button class="text-[#C83E37] border-b-2 border-[#C83E37] pb-3 -mb-[13px] whitespace-nowrap">全台走走</button>
+      <button class="hover:text-[#2C2621] whitespace-nowrap">北部</button>
+      <button class="hover:text-[#2C2621] whitespace-nowrap">中部</button>
+      <button class="hover:text-[#2C2621] whitespace-nowrap">南部</button>
+      <button class="hover:text-[#2C2621] whitespace-nowrap">東部</button>
+      <button class="hover:text-[#2C2621] whitespace-nowrap">離島</button>
+    </div>
+
+    <!-- 狀態膠囊列 -->
+    <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+      <div class="flex flex-wrap gap-2">
+        <button class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#2D4538] text-white">全部狀態</button>
+        <button class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-[#DFD6C5] text-[#4A4238] flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span> 進行中
+        </button>
+        <button class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-[#DFD6C5] text-[#4A4238] flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-sky-600"></span> 尚未開始
+        </button>
+        <button class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-[#DFD6C5] text-[#4A4238] flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> 已結束
+        </button>
+        <button class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-[#DFD6C5] text-[#4A4238]">時間未知</button>
+      </div>
+      <button class="text-xs font-bold text-[#8A7F72] underline hover:text-[#C83E37]">清除篩選</button>
+    </div>
+
+    <!-- 數量與更新日期 -->
+    <div class="flex justify-between items-center text-[12px] text-[#7D7366] font-medium mb-5">
+      <span>找到 223 場活動</span>
+      <span>資料更新 2026-12-18</span>
+    </div>
+
+    <!-- 原有 3 欄卡片牆 (保留截圖樣式) -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- 卡片 1 -->
+      <article class="bg-white rounded-xl border border-[#E5DEC9] overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+        <div class="relative h-48 bg-[#EAE3D5]">
+          <img src="https://placehold.co/600x360/D9CBB8/2C2621?text=Wind+Lion+APP" alt="尋找風獅爺APP" class="w-full h-full object-cover" />
+          <span class="absolute bottom-3 left-3 bg-[#365343] text-white text-[10px] font-bold px-2.5 py-1 rounded">進行中</span>
+          <button class="fav-btn absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 flex items-center justify-center text-slate-400 hover:text-rose-500 shadow" onclick="toggleFav(this)">♡</button>
+        </div>
+        <div class="p-4 flex-1 flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between text-[11px] text-[#8A7F72] mb-1.5">
+              <span>金門縣</span>
+              <span>2026年8月20日 — 2027年2月28日</span>
+            </div>
+            <h3 class="text-base font-black text-[#2C2621] mb-2">尋找風獅爺APP</h3>
+            <p class="text-xs text-[#6B6257] leading-relaxed line-clamp-2">「尋找風獅爺」年度活動自8月21日起正式啟動！今年邁入第十款風獅爺積木收藏，除推出全新年度限定積木，持續邀請玩家...</p>
+          </div>
+          <div class="flex justify-between items-center pt-3 mt-4 border-t border-dashed border-[#E5DEC9] text-xs font-bold">
+            <a href="#" class="text-[#C83E37] hover:underline">看看活動 ↗</a>
+            <a href="https://maps.google.com/?q=金門風獅爺" target="_blank" class="text-[#6B6257] hover:text-[#2C2621]">地圖導航</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 卡片 2 -->
+      <article class="bg-white rounded-xl border border-[#E5DEC9] overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+        <div class="relative h-48 bg-[#82D4E5]">
+          <img src="https://placehold.co/600x360/82D4E5/FFFFFF?text=Kinmen+Calligraphy" alt="金門縣書法學會展" class="w-full h-full object-cover" />
+          <span class="absolute bottom-3 left-3 bg-[#365343] text-white text-[10px] font-bold px-2.5 py-1 rounded">進行中</span>
+          <button class="fav-btn absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 flex items-center justify-center text-slate-400 hover:text-rose-500 shadow" onclick="toggleFav(this)">♡</button>
+        </div>
+        <div class="p-4 flex-1 flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between text-[11px] text-[#8A7F72] mb-1.5">
+              <span>金門縣</span>
+              <span>2026年12月5日 — 2027年1月6日</span>
+            </div>
+            <h3 class="text-base font-black text-[#2C2621] mb-2">金門縣書法學會《豪爽揮灑筆竟情真》年度會員展暨邀請兩岸書會作品參聯展</h3>
+            <p class="text-xs text-[#6B6257] leading-relaxed line-clamp-2">金門縣書法學會《豪爽揮灑筆竟情真》年度會員展暨邀請兩岸書會作品參聯展</p>
+          </div>
+          <div class="flex justify-between items-center pt-3 mt-4 border-t border-dashed border-[#E5DEC9] text-xs font-bold">
+            <a href="#" class="text-[#C83E37] hover:underline">看看活動 ↗</a>
+            <a href="https://maps.google.com/?q=金門縣文化局" target="_blank" class="text-[#6B6257] hover:text-[#2C2621]">地圖導航</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 卡片 3 -->
+      <article class="bg-white rounded-xl border border-[#E5DEC9] overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+        <div class="relative h-48 bg-[#E6C553]">
+          <img src="https://placehold.co/600x360/E6B84C/FFFFFF?text=LIGHT+CHASING+2026" alt="2026映像節" class="w-full h-full object-cover" />
+          <span class="absolute bottom-3 left-3 bg-[#365343] text-white text-[10px] font-bold px-2.5 py-1 rounded">進行中</span>
+          <button class="fav-btn absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 flex items-center justify-center text-slate-400 hover:text-rose-500 shadow" onclick="toggleFav(this)">♡</button>
+        </div>
+        <div class="p-4 flex-1 flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between text-[11px] text-[#8A7F72] mb-1.5">
+              <span>宜蘭縣</span>
+              <span>2026年12月10日 — 2027年1月17日</span>
+            </div>
+            <h3 class="text-base font-black text-[#2C2621] mb-2">2026 映像節《追光 LIGHT CHASING》</h3>
+            <p class="text-xs text-[#6B6257] leading-relaxed line-clamp-2">✨ 循著光的軌跡，走進老紙廠的奇幻光影世界</p>
+          </div>
+          <div class="flex justify-between items-center pt-3 mt-4 border-t border-dashed border-[#E5DEC9] text-xs font-bold">
+            <a href="#" class="text-[#C83E37] hover:underline">看看活動 ↗</a>
+            <a href="https://maps.google.com/?q=中興文化創意園區" target="_blank" class="text-[#6B6257] hover:text-[#2C2621]">地圖導航</a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 右下角懸浮離線收藏夾 (呼應原網站) -->
+  <button id="favCounterBtn"
+    class="fixed bottom-5 right-5 z-50 bg-[#E6496E] text-white px-4 py-2.5 rounded-full shadow-xl flex items-center gap-2 text-xs font-extrabold hover:scale-105 transition">
+    <span>♥</span> 離線收藏夾
+    <span id="favCountBadge" class="bg-white/25 px-2 py-0.5 rounded-full text-[11px]">0</span>
+  </button>
+
+  <!-- 左下角旅行工具 -->
+  <button
+    class="fixed bottom-5 left-5 z-50 bg-[#0F4C81] text-white px-4 py-2.5 rounded-full shadow-xl flex items-center gap-1.5 text-xs font-extrabold hover:scale-105 transition">
+    <span>✦</span> 旅行工具
+  </button>
+
+  <script>
+    // 分潤追蹤參數（來自專案總覽表）
+    const TRIP_PARAM = "Allianceid=9507030&SID=325761227&trip_sub3=D20272275";
+    const KLOOK_AID = "123436";
+
+    // 1. 頂部 5 檔強打輪播資料（改為對應台灣真實地標與活動主題照片）
+    const heroSlides = [
+      {
+        title: "2026 桃園德國聖誕市集",
+        meta: "桃園藝文廣場 ／ 2026年12月18日–12月20日",
+        badge: "本週進行中",
+        img: "https://images.unsplash.com/photo-1545048702-79362596cdc9?w=1200&fit=crop" // 若已下載官方圖，改為 "banner-taoyuan.jpg"
+      },
+      {
+        title: "2026 新北歡樂耶誕城",
+        meta: "板橋市民廣場 ／ 2026年11月13日–12月27日",
+        badge: "熱門點燈",
+        img: "https://images.unsplash.com/photo-1512389142860-9c449e58a543?w=1200&fit=crop" // 若已下載官方圖，改為 "banner-newtaipei.jpg"
+      },
+      {
+        title: "臺北最HIGH新年城－2027",
+        meta: "台北市信義區 ／ 2026年12月31日 19:00–01:00",
+        badge: "跨年焦點",
+        img: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Taipei_101_Fireworks_2022.jpg/1280px-Taipei_101_Fireworks_2022.jpg" // 若已下載官方圖，改為 "banner-taipei101.jpg"
+      },
+      {
+        title: "義大世界 999 秒跨年煙火秀",
+        meta: "高雄市大樹區 ／ 2026年12月31日 23:52 起",
+        badge: "煙火主秀",
+        img: "https://images.unsplash.com/photo-1498931299472-f7a63a5a1cfa?w=1200&fit=crop" // 若已下載官方圖，改為 "banner-eda.jpg"
+      },
+      {
+        title: "2027 阿里山日出印象音樂會",
+        meta: "嘉義阿里山祝山 ／ 2027年1月1日 05:30–07:30",
+        badge: "元旦曙光",
+        img: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Alishan_Sunrise_and_Sea_of_Clouds.jpg/1280px-Alishan_Sunrise_and_Sea_of_Clouds.jpg" // 若已下載官方圖，改為 "banner-alishan.jpg"
+      }
+    ];
+
+    // 2. 左半邊：聖誕市集與點燈（共 20 個，含對應推薦咖啡店名與跳轉參數）
+    const xmasEvents = [
+      { date: "12/18–20", city: "桃園", cityId: "767", kw: "桃園藝文特區", title: "2026 德國聖誕市集（桃園場）", tag: "市集", info: "桃園藝文廣場｜德式香腸、熱紅酒、豬腳與歐洲選物", cafe: "墨憩精品咖啡", cafeSlug: "moki-coffee" },
+      { date: "11/13–12/27", city: "新北", cityId: "765", kw: "板橋", title: "2026 新北歡樂耶誕城", tag: "點燈", info: "板橋市民廣場｜卡娜赫拉的小動物主題燈區", cafe: "Merci café", cafeSlug: "merci-cafe" },
+      { date: "11/6–1/3", city: "台北", cityId: "617", kw: "中山區", title: "16號市集「走歐！過聖誕」", tag: "市集", info: "心中山線形公園｜每週五六日及 12/24、12/31 加開", cafe: "浮光書店", cafeSlug: "floating-books" },
+      { date: "12/1–1/3", city: "台北", cityId: "617", kw: "信義區", title: "台北信義香堤大道聖誕點燈步道", tag: "點燈", info: "信義商圈｜巨型聖誕樹與歐風百貨造景串聯", cafe: "Woolloomooloo", cafeSlug: "woolloomooloo" },
+      { date: "12/1–1/3", city: "台北", cityId: "617", kw: "華山", title: "台北華山 1914 聖誕文創市集", tag: "文創", info: "華山文化創意產業園區｜職人選物與冬季熱飲", cafe: "興波咖啡 旗艦店", cafeSlug: "simple-kaffa" },
+      { date: "12/1–1/3", city: "台北", cityId: "617", kw: "松菸", title: "台北松菸風格職人聖誕市集", tag: "手作", info: "松山文創園區｜老倉庫光影與手作甜點攤位", cafe: "光景 Scene Select", cafeSlug: "scene-select" },
+      { date: "12/1–12/27", city: "台北", cityId: "617", kw: "大稻埕", title: "大稻埕迪化街冬日生活市集", tag: "老街", info: "大稻埕碼頭與迪化街｜河岸燈飾與在地茶飲", cafe: "幻猻家珈琲", cafeSlug: "palanquin-coffee" },
+      { date: "12/11–13", city: "台北", cityId: "617", kw: "圓山", title: "2026 德國聖誕市集（台北場）", tag: "市集", info: "花博公園圓山廣場｜道地德式節慶攤位", cafe: "Cafe waku", cafeSlug: "cafe-waku" },
+      { date: "12/4–6", city: "新北", cityId: "765", kw: "板橋", title: "2026 德國聖誕市集（新北場）", tag: "市集", info: "板橋市民廣場｜新北耶誕城德國主題週末", cafe: "Tampo Coffee", cafeSlug: "tampo-coffee" },
+      { date: "12/19–27", city: "新北", cityId: "765", kw: "淡水", title: "淡水海關碼頭冬日光影市集", tag: "海景", info: "淡水金色水岸｜河畔燈海與夕陽市集", cafe: "靠北過日子 Q.B.Days", cafeSlug: "qb-days" },
+      { date: "12/19–27", city: "基隆", cityId: "764", kw: "基隆", title: "基隆海洋廣場港灣聖誕點燈", tag: "港灣", info: "基隆海洋廣場｜港都海洋風聖誕裝置藝術", cafe: "丸角自轉生活咖啡", cafeSlug: "marujiao" },
+      { date: "12/5–12/27", city: "新竹", cityId: "768", kw: "新竹市", title: "2026 新竹 FUN 聖誕－假日市集", tag: "市集", info: "東門城及護城河畔｜逾 50 攤熱紅酒、窯烤麵包", cafe: "暗室微光", cafeSlug: "darkroom-coffee" },
+      { date: "12/14–1/3", city: "台中", cityId: "771", kw: "台中火車站", title: "2026 台中耶誕嘉年華", tag: "水舞", info: "舊火車站、綠川、柳川｜夢幻童話與水舞秀", cafe: "Coffee Stopover", cafeSlug: "coffee-stopover" },
+      { date: "12/5–1/3", city: "台中", cityId: "771", kw: "梨山", title: "2026 山谷燈光節－梨山場", tag: "高山", info: "梨山賓館前廣場｜海拔近 2,000 公尺音樂燈光秀", cafe: "CJSJ 法式甜點概念店", cafeSlug: "cjsj" },
+      { date: "12/19–27", city: "台中", cityId: "771", kw: "審計新村", title: "審計新村暮暮聖誕市集", tag: "文創", info: "台中西區審計新村｜老眷村聖誕燈串與甜點", cafe: "Coffee Syndicate", cafeSlug: "coffee-syndicate" },
+      { date: "11/14–1/3", city: "雲林", cityId: "774", kw: "斗六", title: "2026 雲林 Holy High 聖誕月", tag: "燈區", info: "斗六膨鼠森林公園｜12/25 聖誕狂歡演唱會", cafe: "凹凸咖啡館", cafeSlug: "aotu-coffee" },
+      { date: "12/24", city: "台南", cityId: "776", kw: "台南", title: "2027 台南好Young 搖滾耶誕演唱會", tag: "開唱", info: "永華市政中心西側廣場｜玉澤演、周湯豪等卡司", cafe: "甘單咖啡", cafeSlug: "gandan-coffee" },
+      { date: "11/13–1/3", city: "高雄", cityId: "720", kw: "中央公園", title: "2026 高雄聖誕生活節", tag: "燈區", info: "高雄市中央公園｜8 大主題燈區與金色宮殿", cafe: "書店喫茶一二三亭", cafeSlug: "hifumi-tei" },
+      { date: "12/25–27", city: "高雄", cityId: "720", kw: "駁二", title: "高流聖誕趴 × 聖誕市集", tag: "港灣", info: "高雄流行音樂中心｜17 公尺「粉勾TREE」與樂團", cafe: "圖們咖啡 tuman café", cafeSlug: "tuman-cafe" },
+      { date: "11/6–1/3", city: "屏東", cityId: "777", kw: "屏東市", title: "2026 屏東聖誕節", tag: "燈飾", info: "屏東公園｜12 組機械動態燈飾與假日手作工坊", cafe: "小魚兒的家 海景咖啡", cafeSlug: "little-fish" }
+    ];
+
+    // 3. 右半邊：跨年・演唱會・元旦曙光（共 20 個，含對應推薦咖啡店名與跳轉參數）
+    const nyeEvents = [
+      { type: "跨年", date: "12/31", city: "台北", cityId: "617", kw: "信義區", title: "臺北最HIGH新年城－2027跨年晚會", tag: "煙火", info: "市民廣場｜A-Lin、盧廣仲＋台北 101 煙火 6 分鐘", cafe: "休習日 Z Day Cafe", cafeSlug: "z-day-cafe" },
+      { type: "跨年", date: "12/31", city: "新北", cityId: "765", kw: "淡水", title: "閃耀新北 1314 跨河煙火", tag: "煙火", info: "淡水金色水岸｜20:27 施放 13 分 14 秒煙火", cafe: "我們在海邊", cafeSlug: "we-are-at-beach" },
+      { type: "跨年", date: "12/31", city: "基隆", cityId: "764", kw: "基隆港", title: "2027 基隆跨年港邊市集與煙火", tag: "煙火", info: "國門廣場 / 虎仔山｜00:00 施放約 6 分鐘煙火", cafe: "丸角自轉生活咖啡", cafeSlug: "marujiao" },
+      { type: "演唱會", date: "12/31", city: "桃園", cityId: "767", kw: "桃園高鐵", title: "桃園 SMART ON 啟航未來", tag: "晚會", info: "機捷 A16 橫山站旁｜蕭煌奇、八三夭、玖壹壹", cafe: "墨憩精品咖啡", cafeSlug: "moki-coffee" },
+      { type: "演唱會", date: "12/31", city: "新竹", cityId: "768", kw: "竹北", title: "2027 大新竹跨年晚會", tag: "煙火", info: "新竹縣政府前廣場｜Ozone、陳華＋300 秒煙火", cafe: "一想一響", cafeSlug: "echo-coffee" },
+      { type: "演唱會", date: "12/31", city: "台中", cityId: "771", kw: "逢甲", title: "2027 台中最強跨年夜", tag: "煙火", info: "水湳中央公園｜周湯豪、理想混蛋＋180 秒煙火", cafe: "Coffee Stopover", cafeSlug: "coffee-stopover" },
+      { type: "演唱會", date: "12/31", city: "台中", cityId: "771", kw: "麗寶樂園", title: "2027 包你發麗寶跨年演唱會", tag: "摩天輪", info: "麗寶樂園第二停車場｜300 秒煙火＋燈光秀", cafe: "CJSJ 法式甜點概念店", cafeSlug: "cjsj" },
+      { type: "演唱會", date: "12/31", city: "南投", cityId: "772", kw: "清境", title: "2027 清境銀河跨年祭", tag: "高山", info: "清境農場遊客中心｜草屯囝仔、隨性樂團等", cafe: "Morikoohii 森咖啡", cafeSlug: "morikoohii" },
+      { type: "跨年", date: "12/31", city: "雲林", cityId: "774", kw: "斗六", title: "Holy High 音浪全開跨年夜", tag: "煙火", info: "斗六膨鼠森林公園｜蕭秉治、李千娜＋210 秒煙火", cafe: "凹凸咖啡館", cafeSlug: "aotu-coffee" },
+      { type: "跨年", date: "12/31", city: "雲林", cityId: "774", kw: "古坑", title: "2027 劍湖山摩天輪跨年煙火秀", tag: "無人機", info: "劍湖山世界｜888 秒煙火＋600 架無人機秀", cafe: "霜空珈琲", cafeSlug: "sora-coffee" },
+      { type: "演唱會", date: "12/31", city: "嘉義", cityId: "775", kw: "嘉義市", title: "迎接 2027 嘉義市跨年晚會「綻放」", tag: "晚會", info: "嘉義市立體育場｜9m88、羅時豐、U:NUS 等", cafe: "木更 Mugeneration", cafeSlug: "mugeneration" },
+      { type: "演唱會", date: "12/31", city: "台南", cityId: "776", kw: "台南", title: "2027 台南好Young 跨年演唱會", tag: "開唱", info: "永華市政中心西側廣場｜Solar 頌樂、玖壹壹等", cafe: "甘單咖啡", cafeSlug: "gandan-coffee" },
+      { type: "演唱會", date: "12/31", city: "高雄", cityId: "720", kw: "夢時代", title: "2027 雄嗨趴高雄跨年晚會", tag: "煙火", info: "夢時代時代大道｜亞灣跨年花火與樂團演出", cafe: "書店喫茶一二三亭", cafeSlug: "hifumi-tei" },
+      { type: "跨年", date: "12/31", city: "高雄", cityId: "720", kw: "義大世界", title: "義大世界 999 秒跨年煙火秀", tag: "999秒", info: "義大世界｜7 分鐘無人機＋999 秒高空煙火", cafe: "圖們咖啡 tuman café", cafeSlug: "tuman-cafe" },
+      { type: "演唱會", date: "12/31", city: "屏東", cityId: "777", kw: "屏東市", title: "2027 屏東「歌舞昇屏」跨年晚會", tag: "晚會", info: "屏東縣立體育館｜李聖傑、FEniX、閻奕格等", cafe: "可可娜咖啡", cafeSlug: "coconut-cafe" },
+      { type: "跨年", date: "12/31", city: "宜蘭", cityId: "769", kw: "宜蘭市", title: "2027 璀璨蘭城幸福宜市跨年", tag: "煙火", info: "宜蘭運動公園｜魏如萱、丁噹＋180 秒煙火", cafe: "滿山望海", cafeSlug: "manshan-seaview" },
+      { type: "演唱會", date: "12/31", city: "花蓮", cityId: "770", kw: "花蓮市", title: "2026–2027 花蓮太平洋觀光節", tag: "煙火", info: "東大門廣場｜巫啟賢、5566、洪佩瑜等", cafe: "HAYAKU Cafe 海崖谷", cafeSlug: "hayaku-cafe" },
+      { type: "演唱會", date: "12/31", city: "台東", cityId: "778", kw: "台東市", title: "2027 台東「東漂去旅行」跨年", tag: "晚會", info: "臺東國際地標｜圭賢、徐佳瑩、告五人等", cafe: "都蘭海角咖啡", cafeSlug: "dulan-cape" },
+      { type: "元旦", date: "1/1", city: "宜蘭", cityId: "769", kw: "頭城", title: "外澳沙灘迎曙光（免開車首選）", tag: "曙光", info: "預估日出 06:37｜台鐵 4103 次 05:06 到外澳站", cafe: "滿山望海", cafeSlug: "manshan-seaview" },
+      { type: "元旦", date: "1/1", city: "嘉義", cityId: "775", kw: "阿里山", title: "2027 阿里山日出印象音樂會", tag: "曙光", info: "祝山平台｜免費參加（需購森林遊樂區門票）", cafe: "Morikoohii 森咖啡", cafeSlug: "morikoohii" }
+    ];
+
+    let currentIndex = 0;
+    let timer;
+    let favCount = 0;
+
+    function renderSlide(idx) {
+      const s = heroSlides[idx];
+      document.getElementById("slideTitle").textContent = s.title;
+      document.getElementById("slideMeta").textContent = s.meta;
+      document.getElementById("slideCardMeta").textContent = s.meta;
+      document.getElementById("slideBadge").textContent = s.badge;
+      document.getElementById("slideImg").src = s.img;
+
+      document.getElementById("carouselDots").innerHTML = heroSlides
+        .map((_, i) => `
+          <button onclick="goToSlide(${i})" aria-label="第 ${i + 1} 張"
+            class="h-2.5 rounded-full transition-all duration-300 ${i === idx ? 'w-8 bg-[#F59E0B]' : 'w-2.5 bg-white/40'}"></button>
+        `).join("");
+    }
+
+    function changeSlide(step) {
+      currentIndex = (currentIndex + step + heroSlides.length) % heroSlides.length;
+      renderSlide(currentIndex);
+      resetTimer();
+    }
+
+    function goToSlide(idx) {
+      currentIndex = idx;
+      renderSlide(currentIndex);
+      resetTimer();
+    }
+
+    function resetTimer() {
+      clearInterval(timer);
+      timer = setInterval(() => changeSlide(1), 5000);
+    }
+
+    function renderTicketList(containerId, list, theme) {
+      const dateBg = theme === "xmas" ? "bg-[#166534]" : "bg-[#B91C1C]";
+      const borderHover = theme === "xmas" ? "hover:border-[#166534]" : "hover:border-[#B91C1C]";
+      document.getElementById(containerId).innerHTML = list.map(x => {
+        const hotelUrl = `https://tw.trip.com/hotels/list?city=${x.cityId}&keyword=${encodeURIComponent(x.kw)}&${TRIP_PARAM}`;
+        const tourUrl = `https://www.klook.com/zh-TW/search/result/?query=${encodeURIComponent(x.city + " " + x.kw)}&aid=${KLOOK_AID}`;
+        const cafeUrl = `cafe-journal.html?shop=${encodeURIComponent(x.cafeSlug)}`;
+        return `
+          <div class="grid grid-cols-[80px_1fr] bg-white border border-[#E6D5C3] ${borderHover} rounded-xl overflow-hidden shadow-sm transition">
+            <div class="${dateBg} text-white flex flex-col justify-center items-center px-1.5 py-3 text-center">
+              <span class="text-[12px] font-black leading-tight">${x.date}</span>
+              <span class="text-[10px] text-[#FEF3C7] mt-0.5">${x.city}</span>
+            </div>
+            <div class="p-3">
+              <div class="flex justify-between items-start gap-2 mb-1">
+                <div class="text-[14px] font-black text-[#231815] leading-snug">${x.title}</div>
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-[#FEF3C7] text-[#92400E] shrink-0">${x.tag}</span>
+              </div>
+              <div class="text-[11.5px] text-[#5C4D46] mb-2">${x.info}</div>
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-bold pt-2 border-t border-dashed border-[#E6D5C3]">
+                <a href="${cafeUrl}" class="text-[#6D4C41] underline hover:text-[#B91C1C]">推薦咖啡：${x.cafe}</a>
+                <a href="${tourUrl}" target="_blank" class="text-[#B91C1C] underline hover:opacity-75">包車</a>
+                <a href="${hotelUrl}" target="_blank" class="text-[#166534] underline hover:opacity-75">飯店</a>
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function filterNye(type, btn) {
+      document.querySelectorAll("#nyeTabs button").forEach(b => {
+        b.className = "px-3 py-1 rounded-full text-[11px] font-bold bg-white text-[#991B1B] border border-[#FCA5A5]";
+      });
+      btn.className = "px-3 py-1 rounded-full text-[11px] font-bold bg-[#B91C1C] text-white border border-[#B91C1C]";
+      const filtered = type === "all" ? nyeEvents : nyeEvents.filter(item => item.type === type);
+      renderTicketList("nyeList", filtered, "nye");
+    }
+
+    function toggleFav(btn) {
+      const isFav = btn.textContent === "♥";
+      if (isFav) {
+        btn.textContent = "♡";
+        btn.classList.remove("text-rose-500");
+        favCount = Math.max(0, favCount - 1);
+      } else {
+        btn.textContent = "♥";
+        btn.classList.add("text-rose-500");
+        favCount++;
+      }
+      document.getElementById("favCountBadge").textContent = favCount;
+    }
+
+    // 初始化
+    window.onload = function () {
+      renderSlide(0);
+      resetTimer();
+      renderTicketList("xmasList", xmasEvents, "xmas");
+      renderTicketList("nyeList", nyeEvents, "nye");
+
+      const heroEl = document.getElementById("heroCarousel");
+      heroEl.addEventListener("mouseenter", () => clearInterval(timer));
+      heroEl.addEventListener("mouseleave", resetTimer);
+    };
+  </script>
+</body>
+</html>

@@ -107,3 +107,51 @@ test('all main site headers place events immediately after city attractions', ()
   }
   assert.ok(fs.readFileSync('sitemap.xml','utf8').includes('/events.html'));
 });
+
+test('holiday JSON resolves to snapshot events and keeps the same selection across languages', () => {
+  const { data, page } = setup();
+  const configs = JSON.parse(fs.readFileSync('data/event-campaigns.json')).campaigns;
+  const snapshot = JSON.parse(fs.readFileSync('data/events.json'));
+  const localized = { Events:[{ EventID:configs[0].featured[0], EventName:'Christmasland in New Taipei City' }] };
+  const events = data.normalize(localized,snapshot);
+  const result = page.pickHighlights(events,configs,'2026-12-18T12:00:00+08:00');
+  assert.equal(result.seasonal,true);
+  assert.deepEqual(Array.from(result.slides,event => event.id),configs[0].featured);
+  assert.equal(result.slides[0].name,'Christmasland in New Taipei City');
+  for (const [group,ids] of Object.entries(configs[0].groups)) {
+    assert.deepEqual(Array.from(result.groups[group],event => event.id),ids);
+  }
+  const end = page.pickHighlights(events,configs,'2027-01-05T00:00:00+08:00');
+  assert.equal(end.seasonal,false);
+  assert.equal(end.groups.christmas.length + end.groups.newYear.length,0);
+  assert.ok(end.slides.length > 0);
+});
+
+test('expired, cancelled, postponed, duplicated and missing IDs do not enter holiday recommendations', () => {
+  const { data, page } = setup();
+  const events = data.normalize({ Events:[
+    record,
+    { ...record,EventID:'expired',EndDateTime:'2026-12-14' },
+    { ...record,EventID:'cancelled',EventStatus:'EventCancelled' },
+    { ...record,EventID:'postponed',EventStatus:'EventPostponed' }
+  ] });
+  const ids = ['missing','expired','cancelled','test_1','postponed','test_1'];
+  const result = page.pickHighlights(events,[{
+    startsAt:'2026-12-15T12:00:00+08:00',endsAt:'2027-01-01T00:00:00+08:00',
+    featured:ids,groups:{ christmas:ids }
+  }],now);
+  assert.deepEqual(Array.from(result.slides,event => event.id),['test_1']);
+  assert.deepEqual(Array.from(result.groups.christmas,event => event.id),['test_1']);
+  assert.equal(result.groups.newYear.length,0);
+});
+
+test('a failed or malformed campaign request leaves general highlights available', async () => {
+  for (const fetch of [async () => { throw Error('offline'); }, async () => ({ ok:true,json:async () => ({ campaigns:null }) })]) {
+    const { data, page } = setup({ fetch });
+    const configs = await page.loadCampaigns();
+    assert.equal(configs.length,0);
+    const result = page.pickHighlights(data.normalize({ Events:[record] }),configs,now);
+    assert.equal(result.seasonal,false);
+    assert.equal(result.slides[0].id,'test_1');
+  }
+});

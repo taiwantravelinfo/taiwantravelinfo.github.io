@@ -1,4 +1,4 @@
-# 🇹🇼 台灣吃喝玩樂網頁版 (Taiwan Wanderlust Web Portal)
+# 🇹🇼 台灣吃喝玩樂網頁版 (Taiwan Roam)
 
 > 本資料夾為**完全獨立的官方網頁版專案**，品牌歸屬 **HiMyDream Studio**，可直接整包部署至任何虛擬主機、雲端空間（GitHub Pages、Netlify、Vercel、Cloudflare Pages、Apache、Nginx）自架網站。
 > 官方商務／資料聯繫信箱：`himydream.studio0220@gmail.com`
