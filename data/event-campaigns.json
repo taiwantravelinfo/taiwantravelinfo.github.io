@@ -10,24 +10,118 @@
         "Event_376550000A_001177",
         "Event_395000000A_007632"
       ],
+      "covers": {
+        "Event_382000000A_004068": "assets/events-christmasland-banner.jpg"
+      },
+      "venues": {
+        "Event_382000000A_004068": {
+          "zh-TW": "板橋市民廣場",
+          "en": "Banqiao Civic Plaza",
+          "ja": "板橋市民広場"
+        }
+      },
       "groups": {
         "christmas": [
-          "Event_397000000A_008235",
-          "Event_376550000A_001120",
           "Event_376430000A_007153",
-          "Event_376550000A_001182",
           "Event_382000000A_004068",
           "Event_387000000A_010483",
-          "Event_395000000A_007632"
+          "Event_A15010700H_020469",
+          "Event_395000000A_007632",
+          "Event_397000000A_008235",
+          "Event_376550000A_001120",
+          "Event_376550000A_001182",
+          "Event_397000000A_008188",
+          "Event_382000000A_004126"
         ],
         "newYear": [
-          "Event_376430000A_006685",
-          "Event_376540000A_006294",
-          "Event_371020000A_004515",
-          "Event_376540000A_006539",
           "Event_A15010000H_081802",
-          "Event_376550000A_001177"
+          "Event_376430000A_006685",
+          "Event_371020000A_004515",
+          "Event_376540000A_006294",
+          "Event_397000000A_008255",
+          "Event_376550000A_001177",
+          "Event_376540000A_006539"
         ]
+      },
+      "cards": {
+        "Event_376430000A_007153": {
+          "category": "market",
+          "keyword": "中原文創園區"
+        },
+        "Event_382000000A_004068": {
+          "category": "lights",
+          "keyword": "板橋市民廣場",
+          "cafe": {
+            "name": "Merci café"
+          }
+        },
+        "Event_387000000A_010483": {
+          "category": "lights"
+        },
+        "Event_395000000A_007632": {
+          "category": "lights"
+        },
+        "Event_397000000A_008235": {
+          "category": "market",
+          "cafe": {
+            "name": "圖們咖啡 tuman café"
+          }
+        },
+        "Event_376550000A_001120": {
+          "category": "lights"
+        },
+        "Event_376550000A_001182": {
+          "category": "market"
+        },
+        "Event_397000000A_008188": {
+          "category": "concert",
+          "cafe": {
+            "name": "圖們咖啡 tuman café"
+          }
+        },
+        "Event_382000000A_004126": {
+          "category": "concert"
+        },
+        "Event_A15010000H_081802": {
+          "category": "fireworks",
+          "keyword": "臺北市政府市民廣場",
+          "cafe": {
+            "name": "休習日 Z Day Cafe",
+            "slug": "z-day-cafe-daan-taipei"
+          }
+        },
+        "Event_376430000A_006685": {
+          "category": "concert",
+          "cafe": {
+            "name": "墨憩精品咖啡"
+          }
+        },
+        "Event_371020000A_004515": {
+          "category": "concert"
+        },
+        "Event_376540000A_006294": {
+          "category": "concert",
+          "cafe": {
+            "name": "都蘭海角咖啡"
+          }
+        },
+        "Event_376550000A_001177": {
+          "category": "concert"
+        },
+        "Event_376540000A_006539": {
+          "category": "concert"
+        },
+        "Event_A15010700H_020469": {
+          "category": "lights",
+          "keyword": "谷關 梨山"
+        },
+        "Event_397000000A_008255": {
+          "category": "concert",
+          "keyword": "高雄夢時代",
+          "cafe": {
+            "name": "書店喫茶一二三亭"
+          }
+        }
       }
     }
   ]

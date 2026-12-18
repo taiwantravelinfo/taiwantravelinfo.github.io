@@ -17,7 +17,7 @@ const EventsUI = (() => {
   };
   const campaignKeys = 'featured|seasonal|seasonIntro|christmas|newYear|previousSlide|nextSlide|pauseSlides|playSlides|slideCount'.split('|');
   const campaignRows = {
-    'zh-TW': '近期精選|聖誕跨年嘉年華|逛聖誕市集、看點燈，再挑一場演唱會迎接新年。|聖誕市集與點燈|跨年、演唱會與元旦|上一則活動|下一則活動|暫停輪播|播放輪播|第 {current} 則，共 {total} 則',
+    'zh-TW': '近期精選|聖誕跨年嘉年華|逛聖誕市集、看點燈，再挑一場演唱會迎接新年。|聖誕市集與點燈|跨年晚會・演唱會・元旦曙光|上一則活動|下一則活動|暫停輪播|播放輪播|第 {current} 則，共 {total} 則',
     en: 'Featured events|Christmas & New Year in Taiwan|Explore Christmas markets and light displays, then ring in the New Year with a live show.|Christmas markets & lights|New Year’s Eve, concerts & New Year’s Day|Previous event|Next event|Pause slideshow|Play slideshow|Event {current} of {total}',
     ja: '注目のイベント|台湾のクリスマスと年越し|クリスマスマーケットやイルミネーションを巡り、ライブで新年を迎えよう。|クリスマスマーケットとイルミネーション|年越し・コンサート・元日|前のイベント|次のイベント|スライドを一時停止|スライドを再生|全{total}件中{current}件目',
     ko: '추천 행사|대만의 크리스마스와 새해|크리스마스 마켓과 조명을 즐기고 공연과 함께 새해를 맞이하세요.|크리스마스 마켓과 조명|송년 행사·콘서트·새해 첫날|이전 행사|다음 행사|슬라이드 일시 정지|슬라이드 재생|전체 {total}개 중 {current}번째 행사',
@@ -30,7 +30,22 @@ const EventsUI = (() => {
     es: 'Eventos destacados|Navidad y Año Nuevo en Taiwán|Pasea por los mercadillos navideños, disfruta de las luces y recibe el año con un concierto.|Mercadillos y luces de Navidad|Nochevieja, conciertos y Año Nuevo|Evento anterior|Siguiente evento|Pausar presentación|Reproducir presentación|Evento {current} de {total}',
     de: 'Veranstaltungstipps|Weihnachten und Neujahr in Taiwan|Besuche Weihnachtsmärkte und Lichtershows und begrüße das neue Jahr bei einem Konzert.|Weihnachtsmärkte und Lichtershows|Silvester, Konzerte und Neujahr|Vorherige Veranstaltung|Nächste Veranstaltung|Diashow anhalten|Diashow abspielen|Veranstaltung {current} von {total}'
   };
-  const dictionaries = Object.fromEntries(Object.entries(rows).map(([lang, row]) => [lang, Object.fromEntries([...keys.map((key, index) => [key, row.split('|')[index]]), ...campaignKeys.map((key, index) => [key, campaignRows[lang].split('|')[index]])])]));
+  const seasonalKeys = 'seasonTitle|seasonCount|seasonAll|fireworks|concert|sunrise|market|lights|cafePick|cafesNearby|charter|hotels|seasonFilter|seasonEmpty'.split('|');
+  const seasonalRows = {
+    "zh-TW": "聖誕市集 {christmas} 選 × 跨年元旦 {newYear} 選|共 {count} 個|全部|跨年煙火|演唱會|元旦曙光|市集|點燈|推薦咖啡：{name}|附近咖啡店|包車|飯店|依活動類型篩選|目前沒有這一類的活動",
+    "en": "{christmas} Christmas picks × {newYear} New Year picks|{count} total|All|New Year’s Eve fireworks|Concerts|New Year’s Day sunrise|Markets|Lights|Recommended café: {name}|Nearby cafés|Private car charter|Hotels|Filter by event type|No events in this category yet",
+    "ja": "クリスマス {christmas} 選 × 年越し・元日 {newYear} 選|全{count}件|すべて|年越し花火|コンサート|初日の出|マーケット|イルミネーション|おすすめカフェ：{name}|近くのカフェ|貸切車|ホテル|イベントの種類で絞り込む|該当するイベントはありません",
+    "ko": "크리스마스 {christmas}선 × 새해 {newYear}선|총 {count}개|전체|새해맞이 불꽃놀이|콘서트|새해 첫 일출|마켓|조명|추천 카페: {name}|근처 카페|차량 대절|호텔|행사 유형별 필터|이 유형의 행사가 없습니다",
+    "vi": "{christmas} gợi ý Giáng sinh × {newYear} gợi ý Năm mới|Tổng {count}|Tất cả|Pháo hoa giao thừa|Hòa nhạc|Bình minh đầu năm|Chợ|Đèn trang trí|Quán cà phê gợi ý: {name}|Quán cà phê gần đây|Thuê xe riêng|Khách sạn|Lọc theo loại sự kiện|Chưa có sự kiện thuộc loại này",
+    "th": "คริสต์มาส {christmas} งาน × ปีใหม่ {newYear} งาน|ทั้งหมด {count} งาน|ทั้งหมด|พลุส่งท้ายปี|คอนเสิร์ต|พระอาทิตย์ขึ้นวันปีใหม่|ตลาด|ไฟประดับ|คาเฟ่แนะนำ: {name}|คาเฟ่ใกล้เคียง|เหมารถส่วนตัว|โรงแรม|กรองตามประเภทงาน|ยังไม่มีกิจกรรมประเภทนี้",
+    "id": "{christmas} pilihan Natal × {newYear} pilihan Tahun Baru|Total {count}|Semua|Kembang api malam Tahun Baru|Konser|Matahari terbit Tahun Baru|Pasar|Lampu hias|Kafe rekomendasi: {name}|Kafe sekitar|Sewa mobil pribadi|Hotel|Filter menurut jenis acara|Belum ada acara dalam kategori ini",
+    "ms": "{christmas} pilihan Krismas × {newYear} pilihan Tahun Baharu|Jumlah {count}|Semua|Bunga api malam Tahun Baharu|Konsert|Matahari terbit Tahun Baharu|Pasar|Lampu hias|Kafe disyorkan: {name}|Kafe berdekatan|Sewa kereta persendirian|Hotel|Tapis mengikut jenis acara|Belum ada acara dalam kategori ini",
+    "fil": "{christmas} tampok sa Pasko × {newYear} tampok sa Bagong Taon|Kabuuang {count}|Lahat|Paputok sa Bisperas ng Bagong Taon|Mga konsiyerto|Pagsikat ng araw sa Bagong Taon|Mga pamilihan|Mga ilaw|Inirerekomendang kapehan: {name}|Malalapit na kapehan|Arkila ng pribadong sasakyan|Mga hotel|I-filter ayon sa uri|Wala pang kaganapan sa kategoryang ito",
+    "hi": "क्रिसमस के {christmas} चुने हुए आयोजन × नए साल के {newYear} चुने हुए आयोजन|कुल {count}|सभी|नववर्ष की आतिशबाज़ी|संगीत कार्यक्रम|नए साल का सूर्योदय|बाज़ार|रोशनी|सुझाया गया कैफ़े: {name}|आस-पास के कैफ़े|निजी कार बुक करें|होटल|आयोजन के प्रकार से फ़िल्टर करें|इस श्रेणी में कोई आयोजन नहीं मिला",
+    "es": "{christmas} planes de Navidad × {newYear} planes de Año Nuevo|{count} en total|Todos|Fuegos artificiales de Nochevieja|Conciertos|Amanecer de Año Nuevo|Mercadillos|Iluminación|Cafetería recomendada: {name}|Cafeterías cercanas|Coche privado|Hoteles|Filtrar por tipo de evento|Todavía no hay eventos en esta categoría",
+    "de": "{christmas} Weihnachtstipps × {newYear} Neujahrstipps|Insgesamt {count}|Alle|Silvesterfeuerwerk|Konzerte|Sonnenaufgang am Neujahrstag|Märkte|Lichter|Café-Tipp: {name}|Cafés in der Nähe|Privater Fahrdienst|Hotels|Nach Veranstaltungstyp filtern|Noch keine Veranstaltungen in dieser Kategorie"
+};
+  const dictionaries = Object.fromEntries(Object.entries(rows).map(([lang, row]) => [lang, Object.fromEntries([...keys.map((key, index) => [key, row.split('|')[index]]), ...campaignKeys.map((key, index) => [key, campaignRows[lang].split('|')[index]]), ...seasonalKeys.map((key, index) => [key, seasonalRows[lang].split('|')[index]])])]));
   function lang() { const value = getWebLang(); return value === 'zh' ? 'zh-TW' : value; }
   function t(key, values = {}) {
     const text = dictionaries[lang()]?.[key] || dictionaries.en[key] || '';
@@ -40,5 +55,5 @@ const EventsUI = (() => {
     document.querySelectorAll('[data-events-text]').forEach(node => { node.textContent = t(node.dataset.eventsText); });
     document.querySelectorAll('[data-events-placeholder]').forEach(node => { node.placeholder = t(node.dataset.eventsPlaceholder); });
   }
-  return { t, lang, apply, dictionaries, keys:[...keys, ...campaignKeys] };
+  return { t, lang, apply, dictionaries, keys:[...keys, ...campaignKeys, ...seasonalKeys] };
 })();

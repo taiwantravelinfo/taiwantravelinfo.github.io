@@ -89,7 +89,7 @@ const EventsPage = (() => {
     }));
   }
   const groupKeys = ['christmas','newYear'];
-  const carousel = { slides:[], index:0, paused:false, hovering:false, rendered:'', timer:null };
+  const carousel = { slides:[], index:0, paused:false, hovering:false, covers:{}, venues:{}, rendered:'', timer:null };
   let campaigns;
   let seasonalKey = '';
   async function loadCampaigns() {
@@ -126,24 +126,45 @@ const EventsPage = (() => {
     const campaignEvents = groupKeys.flatMap(key => groups[key]);
     const fallback = general.length ? general.map(({ event }) => event) : [...active.values()].map(({ event }) => event);
     const slides = [...new Set([...featured, ...(seasonal ? campaignEvents : fallback)])].slice(0,5);
-    return { slides, groups, seasonal:seasonal || featured.length > 0 };
+    return { slides, groups, seasonal:seasonal || featured.length > 0, campaign };
   }
   function drawSlide(now = new Date(), announce = false) {
     const featured = $('event-featured');
     const event = carousel.slides[carousel.index];
-    $('event-carousel-controls').hidden = carousel.slides.length < 2;
-    $('event-slide-count').textContent = event ? t('slideCount', {
-      current:new Intl.NumberFormat(EventsUI.lang()).format(carousel.index + 1),
-      total:new Intl.NumberFormat(EventsUI.lang()).format(carousel.slides.length)
-    }) : '';
+    const single = carousel.slides.length < 2;
+    for (const id of ['event-carousel-controls','event-prev','event-next']) $(id).hidden = single;
+    const format = new Intl.NumberFormat(EventsUI.lang());
+    const label = index => t('slideCount', {
+      current:format.format(index + 1), total:format.format(carousel.slides.length)
+    });
+    $('event-slide-count').textContent = event && announce ? label(carousel.index) : '';
+    const dots = $('event-slide-dots');
+    if (dots.children.length !== carousel.slides.length) {
+      dots.replaceChildren(...carousel.slides.map((_,index) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.dataset.slide = index;
+        dot.setAttribute('aria-controls','event-featured');
+        return dot;
+      }));
+    }
+    [...dots.children].forEach((dot,index) => {
+      dot.setAttribute('aria-label',label(index));
+      dot.setAttribute('aria-current',String(index === carousel.index));
+    });
     featured.setAttribute('aria-live', announce ? 'polite' : 'off');
     featured.setAttribute('aria-busy','false');
     const timing = event && EventTimeline.statusOf(event, { now, lang:EventsUI.lang() });
-    const key = event ? JSON.stringify([event.id,event.name,event.img,timing.status,dateRange(timing),EventsUI.lang()]) : 'empty';
+    const cover = event && carousel.covers[event.id];
+    const img = typeof cover === 'string' && /^assets\/[a-z0-9_-]+\.(jpg|jpeg|png|webp)$/i.test(cover) ? cover : event?.img;
+    const venue = event && (carousel.venues[event.id]?.[EventsUI.lang()] || localCity(event.city));
+    const meta = event ? [venue,dateRange(timing)].filter(Boolean).join(' / ') : '';
+    $('event-hero-meta').textContent = meta;
+    const key = event ? JSON.stringify([event.id,event.name,img,timing.status,meta,EventsUI.lang()]) : 'empty';
     if (carousel.rendered === key) return;
     carousel.rendered = key;
     if (!event) { featured.innerHTML = '<div class="fair-poster"><img src="assets/event-placeholder.svg" alt=""></div>'; return; }
-    featured.innerHTML = `<a class="fair-poster" href="${esc(detailUrl(event, false))}"><div class="fair-poster-image"><img src="${esc(event.img)}" alt="" fetchpriority="high"><span class="fair-featured-tag">${esc(timing.label)}</span></div><div class="fair-poster-caption"><div><small>${esc(localCity(event.city))} / ${esc(dateRange(timing))}</small><h2>${esc(event.name)}</h2></div><span aria-hidden="true">↗</span></div></a>`;
+    featured.innerHTML = `<a class="fair-poster" href="${esc(detailUrl(event, false))}"><div class="fair-poster-image"><img src="${esc(img)}" alt="" fetchpriority="high"><span class="fair-featured-tag">${esc(timing.label)}</span></div><div class="fair-poster-caption"><div><small>${esc(meta)}</small><h2>${esc(event.name)}</h2></div><span aria-hidden="true">↗</span></div></a>`;
     bindImageFallback(featured);
   }
   function setupCarousel() {
@@ -155,7 +176,7 @@ const EventsPage = (() => {
       clearInterval(carousel.timer);
       rotation.textContent = t(carousel.paused ? 'playSlides' : 'pauseSlides');
       if (carousel.paused || carousel.hovering || document.hidden) return;
-      carousel.timer = setInterval(() => advance(1, false), 6500);
+      carousel.timer = setInterval(() => advance(1, false), 5000);
     }
     function advance(offset, manual = true) {
       if (carousel.slides.length < 2) return;
@@ -167,6 +188,10 @@ const EventsPage = (() => {
       $(id).setAttribute('aria-label',t(label));
       $(id).addEventListener('click',() => advance(offset));
     }
+    $('event-slide-dots').addEventListener('click',event => {
+      const dot = event.target.closest('[data-slide]');
+      if (dot) advance(Number(dot.dataset.slide) - carousel.index);
+    });
     let pausedAtPointerDown;
     rotation.addEventListener('pointerdown',() => { pausedAtPointerDown = carousel.paused; });
     rotation.addEventListener('click', event => {
@@ -196,7 +221,9 @@ const EventsPage = (() => {
   }
   function renderHighlights(now = new Date()) {
     if (!campaigns) return;
-    const { slides, groups, seasonal } = pickHighlights(state.events, campaigns, now);
+    const { slides, groups, seasonal, campaign } = pickHighlights(state.events, campaigns, now);
+    carousel.covers = campaign?.covers || {};
+    carousel.venues = campaign?.venues || {};
     const selected = carousel.slides[carousel.index]?.id;
     carousel.slides = slides;
     carousel.index = Math.max(0, slides.findIndex(event => event.id === selected));
@@ -206,20 +233,80 @@ const EventsPage = (() => {
     if (seasonalKey === key) return;
     seasonalKey = key;
     $('event-hero').classList.toggle('fair-holiday',seasonal);
-    $('event-hero-title').textContent = t(seasonal ? 'seasonal' : 'title1');
+    $('event-hero-title').textContent = t(seasonal ? 'pageTitle' : 'title1');
+    $('event-hero-kicker').textContent = seasonal ? `CHRISTMAS CARNIVAL ${campaign.startsAt.slice(0,4)}` : t('featured');
     $('event-hero-title2').hidden = $('event-hero-break').hidden = seasonal;
-    $('event-hero-intro').textContent = t(seasonal ? 'seasonIntro' : 'intro');
+    $('event-hero-intro').hidden = $('event-hero-browse').hidden = seasonal;
+    $('event-hero-meta').hidden = !seasonal;
     $('event-seasonal').hidden = !groupKeys.some(group => groups[group].length);
-    function seasonalRow(event) {
-      const timing = EventTimeline.statusOf(event, { now, lang:EventsUI.lang() });
-      return `<li><a href="${esc(detailUrl(event, false))}"><span class="fair-seasonal-meta">${esc([localCity(event.city),dateRange(timing)].filter(Boolean).join(' · '))}</span><strong>${esc(event.name)}</strong><span class="fair-seasonal-arrow" aria-hidden="true">↗</span></a></li>`;
+    renderSeasonal(groups, campaign, now);
+  }
+  const seasonalFilters = ['all','fireworks','concert','sunrise'];
+  const seasonalCategories = [...seasonalFilters.slice(1),'market','lights'];
+  let seasonalFilter = 'all';
+  function seasonalDate(timing) {
+    const format = new Intl.DateTimeFormat(EventsUI.lang(), { timeZone:'Asia/Taipei', month:'numeric', day:'numeric' });
+    return format.formatRange?.(timing.start,timing.end) || [...new Set([format.format(timing.start),format.format(timing.end)])].join('–');
+  }
+  function seasonalRow(event, campaign, now) {
+    const timing = EventTimeline.statusOf(event, { now, lang:EventsUI.lang() });
+    const card = campaign?.cards?.[event.id] || {};
+    const city = localCity(event.city), venue = campaign?.venues?.[event.id]?.[EventsUI.lang()];
+    const context = card.keyword || event.addressZh || event.city;
+    const travelContext = { city:event.city, keyword:context };
+    const cafeName = card.cafe?.name, cafeSlug = card.cafe?.slug;
+    const cafeUrl = new URL('https://www.google.com/maps/search/');
+    cafeUrl.search = new URLSearchParams({ api:'1', query:[cafeName || t('cafesNearby'),event.city,context].filter(Boolean).join(' ') });
+    const cafeLabel = cafeName ? t('cafePick', { name:cafeName }) : t('cafesNearby');
+    const cafe = cafeName && typeof cafeSlug === 'string' && /^[a-z0-9-]+$/.test(cafeSlug)
+      ? `<a class="fair-seasonal-cafe" href="cafe_info.html?${esc(new URLSearchParams({ slug:cafeSlug,lang:EventsUI.lang() }))}">${esc(cafeLabel)}</a>`
+      : external(cafeUrl.href,cafeLabel,'fair-seasonal-cafe');
+    const charter = typeof AffiliateMarket !== 'undefined' ? AffiliateMarket.link('charter',travelContext)
+      : typeof AFFILIATE_HUB !== 'undefined' ? AFFILIATE_HUB.getCharterUrl(context) : '';
+    const hotel = typeof AffiliateMarket !== 'undefined' ? AffiliateMarket.link('hotel',travelContext)
+      : typeof AFFILIATE_HUB !== 'undefined' ? AFFILIATE_HUB.getHotelUrl(context) : '';
+    const subline = [venue || event.address || city, event.desc].filter(Boolean).join(' ｜ ');
+    const category = seasonalCategories.includes(card.category) ? `<span class="fair-seasonal-tag">${esc(t(card.category))}</span>` : '';
+    const partnerLink = (url,key) => {
+      const safe = EventData.safeUrl(url);
+      return safe ? `<a class="fair-seasonal-${key}" href="${esc(safe)}" target="_blank" rel="sponsored noopener noreferrer">${esc(t(key))}</a>` : '';
+    };
+    return `<li class="fair-seasonal-ticket"><div class="fair-seasonal-date"><strong>${esc(seasonalDate(timing))}</strong><span>${esc(city)}</span></div>
+      <div class="fair-seasonal-body"><div class="fair-seasonal-title"><a href="${esc(detailUrl(event,false))}">${esc(event.name)}</a>${category}</div>
+      ${subline ? `<p class="fair-seasonal-description">${esc(subline)}</p>` : ''}
+      <div class="fair-seasonal-links">${cafe}${partnerLink(charter,'charter')}${partnerLink(hotel,'hotels')}</div></div></li>`;
+  }
+  function renderSeasonal(groups,campaign,now) {
+    const number = value => new Intl.NumberFormat(EventsUI.lang()).format(value);
+    const christmas = groups.christmas.length, newYear = groups.newYear.length;
+    const both = christmas > 0 && newYear > 0;
+    $('event-seasonal-kicker').textContent = campaign ? `MERRY & BRIGHT · ${campaign.startsAt.slice(0,4)}–${campaign.endsAt.slice(0,4)} CARNIVAL` : '';
+    $('event-seasonal-title').textContent = both ? t('seasonTitle',{ christmas:number(christmas),newYear:number(newYear) }) : t('seasonal');
+    const filters = $('event-seasonal-filters');
+    filters.setAttribute('aria-label',t('seasonFilter'));
+    if (!filters.children.length) {
+      filters.replaceChildren(...seasonalFilters.map(filter => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.seasonalFilter = filter;
+        button.setAttribute('aria-controls','event-newYear-list');
+        return button;
+      }));
     }
+    const filtered = groups.newYear.filter(event => seasonalFilter === 'all' || campaign?.cards?.[event.id]?.category === seasonalFilter);
+    $('event-seasonal-empty').hidden = filtered.length > 0;
+    [...filters.children].forEach(button => {
+      const key = button.dataset.seasonalFilter;
+      button.setAttribute('aria-pressed',String(key === seasonalFilter));
+      button.textContent = key === 'all' ? `${t('seasonAll')} (${number(newYear)})` : t(key);
+    });
     for (const group of groupKeys) {
-      const items = groups[group];
-      $(`event-${group}`).hidden = !items.length;
-      $(`event-${group}-list`).innerHTML = items.slice(0,4).map(seasonalRow).join('');
-      $(`event-${group}-extra`).innerHTML = items.slice(4).map(seasonalRow).join('');
-      $(`event-${group}-more`).hidden = items.length <= 4;
+      const items = group === 'newYear' ? filtered : groups[group];
+      $(`event-${group}`).hidden = !groups[group].length;
+      $(`event-${group}-count`).textContent = t('seasonCount',{ count:number(groups[group].length) });
+      $(`event-${group}-list`).innerHTML = items.slice(0,10).map(event => seasonalRow(event,campaign,now)).join('');
+      $(`event-${group}-extra`).innerHTML = items.slice(10).map(event => seasonalRow(event,campaign,now)).join('');
+      $(`event-${group}-more`).hidden = items.length <= 10;
     }
   }
   function renderList() {
@@ -350,7 +437,17 @@ const EventsPage = (() => {
       const back = new URLSearchParams({ lang:EventsUI.lang() });
       for (const key of filterKeys) if (params.get(key)) back.set(key,params.get(key));
       $('event-back').href = `events.html?${back}`;
-    } else { setupFilters(); setupCarousel(); }
+    } else {
+      setupFilters(); setupCarousel();
+      $('event-seasonal-filters').addEventListener('click',event => {
+        const button = event.target.closest('[data-seasonal-filter]');
+        if (!button || seasonalFilter === button.dataset.seasonalFilter) return;
+        seasonalFilter = button.dataset.seasonalFilter;
+        $('event-newYear-more').open = false;
+        seasonalKey = '';
+        renderHighlights();
+      });
+    }
     $('event-retry').addEventListener('click',load);
     load();
     function refresh() {

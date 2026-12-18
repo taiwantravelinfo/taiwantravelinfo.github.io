@@ -108,33 +108,40 @@
   <main>
     <section class="fair-hero" id="event-hero" aria-labelledby="event-page-title">
       <div class="fair-bunting" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <div class="fair-container fair-hero-layout">
+      <div class="fair-snow" aria-hidden="true"></div>
+      <div class="fair-snow fair-snow-slow" aria-hidden="true"></div>
+      <div class="fair-container fair-hero-layout" id="event-carousel" role="group" aria-labelledby="event-carousel-label">
+        <span class="fair-sr-only" id="event-carousel-label" data-events-text="featured">近期精選</span>
         <div class="fair-hero-copy">
-          <p class="fair-kicker" data-events-text="featured">近期精選</p>
+          <p class="fair-kicker" id="event-hero-kicker" data-events-text="featured">近期精選</p>
           <h1 id="event-page-title"><span id="event-hero-title" data-events-text="title1">今天，</span><br id="event-hero-break"><span id="event-hero-title2" data-events-text="title2">去湊個熱鬧。</span></h1>
           <p id="event-hero-intro" class="fair-intro" data-events-text="intro">從街角市集到山海慶典，把下一個好日子留給台灣。</p>
-          <a class="fair-button fair-button-red" href="#event-program"><span data-events-text="browse">逛逛活動</span><span aria-hidden="true">↗</span></a>
+          <a id="event-hero-browse" class="fair-button fair-button-red" href="#event-program"><span data-events-text="browse">逛逛活動</span><span aria-hidden="true">↗</span></a>
+          <p id="event-hero-meta" class="fair-hero-meta" hidden></p>
+          <div class="fair-carousel-controls" id="event-carousel-controls" hidden>
+            <div class="fair-carousel-dots" id="event-slide-dots"></div>
+            <span class="fair-sr-only" id="event-slide-count" role="status"></span>
+            <button type="button" id="event-rotation" data-events-text="pauseSlides">暫停輪播</button>
+          </div>
         </div>
-        <div class="fair-carousel" id="event-carousel" role="group" aria-labelledby="event-carousel-label">
-          <span class="fair-sr-only" id="event-carousel-label" data-events-text="featured">近期精選</span>
+        <div class="fair-carousel">
           <div id="event-featured" class="fair-featured" aria-busy="true">
             <div class="fair-poster fair-poster-placeholder"><img src="assets/event-placeholder.svg" alt=""><p data-events-text="loading">節目單準備中…</p></div>
           </div>
-          <div class="fair-carousel-controls" id="event-carousel-controls" hidden>
-            <button type="button" id="event-rotation" data-events-text="pauseSlides">暫停輪播</button>
-            <button type="button" id="event-prev" aria-controls="event-featured">‹</button>
-            <span id="event-slide-count"></span>
-            <button type="button" id="event-next" aria-controls="event-featured">›</button>
-          </div>
+          <button type="button" id="event-prev" class="fair-carousel-arrow" aria-controls="event-featured" hidden>‹</button>
+          <button type="button" id="event-next" class="fair-carousel-arrow" aria-controls="event-featured" hidden>›</button>
         </div>
       </div>
       <div class="fair-awning" aria-hidden="true"></div>
     </section>
     <section id="event-seasonal" class="fair-container fair-seasonal" aria-labelledby="event-seasonal-title" hidden>
-      <h2 id="event-seasonal-title" data-events-text="seasonal">聖誕跨年嘉年華</h2>
+      <div class="fair-seasonal-heading">
+        <div><p id="event-seasonal-kicker" class="fair-kicker" aria-hidden="true"></p><h2 id="event-seasonal-title" data-events-text="seasonal">聖誕跨年嘉年華</h2></div>
+        <span class="fair-seasonal-stamp" aria-hidden="true">FESTIVAL<br>SPECIAL</span>
+      </div>
       <div class="fair-seasonal-grid">
         <section class="fair-seasonal-group fair-christmas" id="event-christmas" aria-labelledby="event-christmas-title" hidden>
-          <h3 id="event-christmas-title" data-events-text="christmas">聖誕市集與點燈</h3>
+          <header class="fair-seasonal-group-heading"><h3 id="event-christmas-title" data-events-text="christmas">聖誕市集與點燈</h3><span id="event-christmas-count"></span></header>
           <ul id="event-christmas-list"></ul>
           <details id="event-christmas-more" hidden>
             <summary data-events-text="more">再看一些活動</summary>
@@ -142,7 +149,9 @@
           </details>
         </section>
         <section class="fair-seasonal-group fair-new-year" id="event-newYear" aria-labelledby="event-newYear-title" hidden>
-          <h3 id="event-newYear-title" data-events-text="newYear">跨年、演唱會與元旦</h3>
+          <header class="fair-seasonal-group-heading"><h3 id="event-newYear-title" data-events-text="newYear">跨年晚會・演唱會・元旦曙光</h3><span id="event-newYear-count"></span></header>
+          <div id="event-seasonal-filters" class="fair-seasonal-filters" role="group"></div>
+          <p id="event-seasonal-empty" data-events-text="seasonEmpty" role="status" hidden>目前沒有這一類的活動</p>
           <ul id="event-newYear-list"></ul>
           <details id="event-newYear-more" hidden>
             <summary data-events-text="more">再看一些活動</summary>
